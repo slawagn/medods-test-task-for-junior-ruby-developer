@@ -32,3 +32,4 @@
 /config/*.key
 
 .devcontainer
+.gem_rbs_collection
