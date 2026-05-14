@@ -1,0 +1,54 @@
+class TaskRepository
+  def find(id)
+    db_task = DbTask.find(id)
+
+    from_db_task(db_task)
+  end
+
+  def by_date_and_status(query)
+    db_tasks = DbTask.all
+
+    db_tasks = db_tasks.where("scheduled_at > ?", query.since_date) unless query.since_date.nil?
+    db_tasks = db_tasks.where("scheduled_at < ?", query.until_date) unless query.until_date.nil?
+    db_tasks = db_tasks.where(status: query.status) unless query.status.nil?
+
+    db_tasks.map { |db_task| from_db_task(db_task) }
+  end
+
+  def save(task)
+    if task.id
+      db_task = DbTask.find_by(id: task.id)
+    end
+
+    db_task ||= DbTask.new
+
+    db_task.assign_attributes(
+      title: task.title,
+      description: task.description,
+      scheduled_at: task.scheduled_at,
+      status: task.status
+    )
+    db_task.save!
+
+    from_db_task(db_task)
+  end
+
+  def destroy(id)
+    db_task = DbTask.find(id)
+    db_task.destroy!
+
+    from_db_task(db_task)
+  end
+
+  private
+
+  def from_db_task(db_task)
+    Domain::Task.new(
+      id: db_task.id,
+      title: db_task.title,
+      description: db_task.description,
+      scheduled_at: db_task.scheduled_at,
+      status: db_task.status.to_sym
+    )
+  end
+end

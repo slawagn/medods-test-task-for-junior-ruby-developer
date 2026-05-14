@@ -1,0 +1,74 @@
+class TasksController < ApplicationController
+  def initialize
+    @_tasks_service =
+      Services::TasksService.new(
+        tasks_repository: TaskRepository.new,
+        time_now: Time.zone.now
+      )
+  end
+
+  def index
+    tasks = @_tasks_service.by_date_and_status(
+      since_date: params[:since_date],
+      until_date: params[:until_date],
+      status: params[:status]&.to_sym
+    )
+
+    render json:
+      Tasks::Index::TasksViewModel.new(
+        tasks: tasks.map { |task| Tasks::Index::TaskViewModel.new(task) }
+      )
+  rescue Services::TasksService::Errors::InvalidTaskQueryError => e
+    render json: { errors: e }, status: :unprocessable_entity
+  end
+
+  def show
+    task = @_tasks_service.find(params[:id])
+
+    render json: Tasks::Index::TaskViewModel.new(task)
+  end
+
+  def create
+    task = @_tasks_service.create(
+      title: create_task_strong_params[:title],
+      description: create_task_strong_params[:description],
+      scheduled_at: Time.zone.parse(create_task_strong_params[:scheduled_at])
+    )
+
+    render json: Tasks::Index::TaskViewModel.new(task)
+  rescue Services::TasksService::Errors::InvalidTaskCreationError => e
+    render json: { errors: e }, status: :unprocessable_entity
+  end
+
+  def update
+    task = @_tasks_service.update(
+      id: params[:id],
+      title: update_task_strong_params[:title],
+      description: update_task_strong_params[:description],
+      scheduled_at: Time.zone.parse(update_task_strong_params[:scheduled_at]),
+      status: update_task_strong_params[:status].to_sym
+    )
+
+    render json: Tasks::Index::TaskViewModel.new(task)
+  rescue Services::TasksService::Errors::InvalidTaskUpdateError => e
+    render json: { errors: e }, status: :unprocessable_entity
+  end
+
+  def destroy
+    task = @_tasks_service.destroy(id: params[:id])
+
+    render json: Tasks::Index::TaskViewModel.new(task)
+  rescue Services::TasksService::Errors::InvalidTaskDestructionError => e
+    render json: { errors: e }, status: :unprocessable_entity
+  end
+
+  private
+
+  def create_task_strong_params
+    params.expect(task: %i[title description scheduled_at])
+  end
+
+  def update_task_strong_params
+    params.expect(task: %i[title description scheduled_at status])
+  end
+end
