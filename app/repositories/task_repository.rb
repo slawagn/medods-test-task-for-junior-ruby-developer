@@ -3,6 +3,8 @@ class TaskRepository
     db_task = DbTask.find(id)
 
     from_db_task(db_task)
+  rescue ActiveRecord::RecordNotFound
+    nil
   end
 
   def by_date_and_status(query)

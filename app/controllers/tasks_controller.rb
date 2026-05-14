@@ -18,7 +18,7 @@ class TasksController < ApplicationController
       Tasks::Index::TasksViewModel.new(
         tasks: tasks.map { |task| Tasks::Index::TaskViewModel.new(task) }
       )
-  rescue Services::TasksService::Errors::InvalidTaskQueryError => e
+  rescue Services::TasksService::Errors::InvalidTaskQuery => e
     render json: { errors: e }, status: :unprocessable_entity
   end
 
@@ -26,6 +26,8 @@ class TasksController < ApplicationController
     task = @_tasks_service.find(params[:id])
 
     render json: Tasks::Index::TaskViewModel.new(task)
+  rescue Services::TasksService::Errors::TaskNotFound => e
+    render json: { errors: e }, status: :not_found
   end
 
   def create
@@ -36,7 +38,7 @@ class TasksController < ApplicationController
     )
 
     render json: Tasks::Index::TaskViewModel.new(task)
-  rescue Services::TasksService::Errors::InvalidTaskCreationError => e
+  rescue Services::TasksService::Errors::InvalidTaskCreation => e
     render json: { errors: e }, status: :unprocessable_entity
   end
 
@@ -50,7 +52,9 @@ class TasksController < ApplicationController
     )
 
     render json: Tasks::Index::TaskViewModel.new(task)
-  rescue Services::TasksService::Errors::InvalidTaskUpdateError => e
+  rescue Services::TasksService::Errors::TaskNotFound => e
+    render json: { errors: e }, status: :not_found
+  rescue Services::TasksService::Errors::InvalidTaskUpdate => e
     render json: { errors: e }, status: :unprocessable_entity
   end
 
@@ -58,7 +62,9 @@ class TasksController < ApplicationController
     task = @_tasks_service.destroy(id: params[:id])
 
     render json: Tasks::Index::TaskViewModel.new(task)
-  rescue Services::TasksService::Errors::InvalidTaskDestructionError => e
+  rescue Services::TasksService::Errors::TaskNotFound => e
+    render json: { errors: e }, status: :not_found
+  rescue Services::TasksService::Errors::InvalidTaskDestruction => e
     render json: { errors: e }, status: :unprocessable_entity
   end
 

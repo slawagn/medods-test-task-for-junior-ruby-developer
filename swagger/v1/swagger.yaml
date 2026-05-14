@@ -1,0 +1,132 @@
+---
+openapi: 3.0.1
+info:
+  title: API V1
+  version: v1
+paths:
+  "/tasks":
+    get:
+      summary: list tasks
+      parameters:
+      - name: since_date
+        in: query
+        example: '1970-01-01'
+        description: Start date to filter by
+        required: false
+        schema:
+          type: string
+      - name: until_date
+        in: query
+        example: '2170-01-01'
+        description: End date to filter by (exclusive)
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        example: created
+        description: Status to filter by
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: successful
+        '422':
+          description: unprocessable entity
+    post:
+      summary: create task
+      parameters: []
+      responses:
+        '200':
+          description: successful
+        '422':
+          description: unprocessable entity
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: Title of the task to be created
+                  example: Example title
+                description:
+                  type: string
+                  description: Description of the task to be created
+                  example: Example description
+                scheduled_at:
+                  type: string
+                  description: Scheduled date of the task to be created
+                  example: '2070-01-01'
+              required:
+              - title
+              - description
+              - scheduled_at
+  "/tasks/{id}":
+    parameters:
+    - name: id
+      in: path
+      example: 1
+      description: Id of the task
+      required: true
+      schema:
+        type: string
+    get:
+      summary: show task
+      responses:
+        '200':
+          description: successful
+        '404':
+          description: not found
+    put:
+      summary: update task
+      parameters: []
+      responses:
+        '200':
+          description: successful
+        '404':
+          description: not found
+        '422':
+          description: unprocessable entity
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: New title of the task to be updated
+                  example: Updated title
+                description:
+                  type: string
+                  description: New description of the task to be updated
+                  example: Updated description
+                scheduled_at:
+                  type: string
+                  description: New scheduled date of the task to be updated
+                  example: '2071-01-01'
+                status:
+                  type: string
+                  description: New status of the task to be updated
+                  example: in_work
+              required:
+              - title
+              - description
+              - scheduled_at
+    delete:
+      summary: delete task
+      responses:
+        '200':
+          description: successful
+        '404':
+          description: not found
+        '422':
+          description: unprocessable entity
+servers:
+- url: http://{defaultHost}
+  variables:
+    defaultHost:
+      default: www.example.com

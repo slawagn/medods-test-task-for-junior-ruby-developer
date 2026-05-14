@@ -1,9 +1,10 @@
 class Services::TasksService
   module Errors
-    class InvalidTaskQueryError < StandardError; end
-    class InvalidTaskCreationError < StandardError; end
-    class InvalidTaskUpdateError < StandardError; end
-    class InvalidTaskDestructionError < StandardError; end
+    class InvalidTaskQuery < StandardError; end
+    class TaskNotFound < StandardError; end
+    class InvalidTaskCreation < StandardError; end
+    class InvalidTaskUpdate < StandardError; end
+    class InvalidTaskDestruction < StandardError; end
   end
 
   def initialize(
@@ -26,14 +27,14 @@ class Services::TasksService
       Services::Tasks::Queries::Validators::StatusValidator.new
     )
     unless query.errors.empty?
-      raise Errors::InvalidTaskQueryError, query.errors.join(", ")
+      raise Errors::InvalidTaskQuery, query.errors.join(", ")
     end
 
     @_tasks_repository.by_date_and_status(query)
   end
 
   def find(id)
-    @_tasks_repository.find(id)
+    @_tasks_repository.find(id) or raise Errors::TaskNotFound, "task not found"
   end
 
   def create(
@@ -53,7 +54,7 @@ class Services::TasksService
       Domain::Task::Validators::CreateValidator.new(@_time_now)
     )
     unless new_task.errors.empty?
-      raise Errors::InvalidTaskCreationError, new_task.errors.join(", ")
+      raise Errors::InvalidTaskCreation, new_task.errors.join(", ")
     end
 
     @_tasks_repository.save(new_task)
@@ -66,7 +67,8 @@ class Services::TasksService
     scheduled_at:,
     status:
   )
-    current_task_state = @_tasks_repository.find(id)
+    current_task_state = @_tasks_repository.find(id) or raise Errors::TaskNotFound, "task not found"
+
     updated_task =
       Domain::Task.new(
         id: id,
@@ -80,20 +82,20 @@ class Services::TasksService
       Domain::Task::Validators::UpdateValidator.new(current_task_state)
     )
     unless updated_task.errors.empty?
-      raise Errors::InvalidTaskUpdateError, updated_task.errors.join(", ")
+      raise Errors::InvalidTaskUpdate, updated_task.errors.join(", ")
     end
 
     @_tasks_repository.save(updated_task)
   end
 
   def destroy(id:)
-    task = @_tasks_repository.find(id)
+    task = @_tasks_repository.find(id) or raise Errors::TaskNotFound, "task not found"
 
     task.validate!(
       Domain::Task::Validators::DestroyValidator.new
     )
     unless task.errors.empty?
-      raise Errors::InvalidTaskDestructionError, task.errors.join(", ")
+      raise Errors::InvalidTaskDestruction, task.errors.join(", ")
     end
 
     @_tasks_repository.destroy(id)
