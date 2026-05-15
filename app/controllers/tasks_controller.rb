@@ -2,7 +2,7 @@ class TasksController < ApplicationController
   def initialize
     @_tasks_service =
       Services::TasksService.new(
-        tasks_repository: TaskRepository.new,
+        tasks_repository: TasksRepository.new,
         time_now: Time.zone.now
       )
   end

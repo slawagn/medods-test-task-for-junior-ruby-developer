@@ -1,4 +1,4 @@
-class TaskRepository
+class TasksRepository
   def find(id)
     db_task = DbTask.find(id)
 
@@ -21,7 +21,7 @@ class TaskRepository
 
   def save(task)
     if task.id
-      db_task = DbTask.find_by(id: task.id)
+      db_task = DbTask.find(task.id)
     end
 
     db_task ||= DbTask.new
@@ -35,6 +35,8 @@ class TaskRepository
     db_task.save!
 
     from_db_task(db_task)
+  rescue ActiveRecord::RecordNotFound
+    nil
   end
 
   def destroy(id)
