@@ -1,4 +1,4 @@
-class Services::Tasks::Queries::Validators::DatesValidator
+class Services::TasksService::Queries::ByDateAndStatus::Validators::DatesValidator
   def errors(query)
     errs = []
 

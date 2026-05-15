@@ -16,15 +16,15 @@ class Services::TasksService
   end
 
   def by_date_and_status(since_date:, until_date:, status:)
-    query = Services::Tasks::Queries::ByDateAndStatus.new(
+    query = Queries::ByDateAndStatus.new(
       since_date: since_date,
       until_date: until_date,
       status: status
     )
 
     query.validate!(
-      Services::Tasks::Queries::Validators::DatesValidator.new,
-      Services::Tasks::Queries::Validators::StatusValidator.new
+      Queries::ByDateAndStatus::Validators::DatesValidator.new,
+      Queries::ByDateAndStatus::Validators::StatusValidator.new
     )
     unless query.errors.empty?
       raise Errors::InvalidTaskQuery, query.errors.join(", ")

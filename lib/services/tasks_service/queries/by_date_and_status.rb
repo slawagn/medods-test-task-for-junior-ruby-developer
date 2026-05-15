@@ -1,4 +1,4 @@
-class Services::Tasks::Queries::ByDateAndStatus
+class Services::TasksService::Queries::ByDateAndStatus
   attr_reader :since_date,
     :until_date,
     :status,
