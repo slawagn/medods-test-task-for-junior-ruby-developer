@@ -1,4 +1,4 @@
-class Tasks::Index::TasksViewModel
+class Tasks::TasksViewModel
   attr_reader :tasks
 
   def initialize(tasks:)

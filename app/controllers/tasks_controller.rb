@@ -15,8 +15,8 @@ class TasksController < ApplicationController
     )
 
     render json:
-      Tasks::Index::TasksViewModel.new(
-        tasks: tasks.map { |task| Tasks::Index::TaskViewModel.new(task) }
+      Tasks::TasksViewModel.new(
+        tasks: tasks.map { |task| Tasks::TaskViewModel.new(task) }
       )
   rescue Services::TasksService::Errors::InvalidTaskQuery => e
     render json: { errors: e }, status: :unprocessable_entity
@@ -25,7 +25,7 @@ class TasksController < ApplicationController
   def show
     task = @_tasks_service.find(params[:id])
 
-    render json: Tasks::Index::TaskViewModel.new(task)
+    render json: Tasks::TaskViewModel.new(task)
   rescue Services::TasksService::Errors::TaskNotFound => e
     render json: { errors: e }, status: :not_found
   end
@@ -37,7 +37,7 @@ class TasksController < ApplicationController
       scheduled_at: Time.zone.parse(create_task_strong_params[:scheduled_at])
     )
 
-    render json: Tasks::Index::TaskViewModel.new(task)
+    render json: Tasks::TaskViewModel.new(task)
   rescue Services::TasksService::Errors::InvalidTaskCreation => e
     render json: { errors: e }, status: :unprocessable_entity
   end
@@ -51,7 +51,7 @@ class TasksController < ApplicationController
       status: update_task_strong_params[:status].to_sym
     )
 
-    render json: Tasks::Index::TaskViewModel.new(task)
+    render json: Tasks::TaskViewModel.new(task)
   rescue Services::TasksService::Errors::TaskNotFound => e
     render json: { errors: e }, status: :not_found
   rescue Services::TasksService::Errors::InvalidTaskUpdate => e
@@ -61,7 +61,7 @@ class TasksController < ApplicationController
   def destroy
     task = @_tasks_service.destroy(id: params[:id])
 
-    render json: Tasks::Index::TaskViewModel.new(task)
+    render json: Tasks::TaskViewModel.new(task)
   rescue Services::TasksService::Errors::TaskNotFound => e
     render json: { errors: e }, status: :not_found
   rescue Services::TasksService::Errors::InvalidTaskDestruction => e

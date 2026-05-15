@@ -1,4 +1,4 @@
-class Tasks::Index::TaskViewModel
+class Tasks::TaskViewModel
   attr_reader :id,
     :title,
     :description,
