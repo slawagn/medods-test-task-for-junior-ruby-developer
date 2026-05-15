@@ -14,8 +14,8 @@ class Domain::Task::Validators::UpdateValidator
   def errors(task)
     errs = []
 
-    unless STATE_TRANSITIONS[@_previous_state.status].include?(task.status)
-      errs << "invalid status update: #{@_previous_state.status} -> #{task.status}"
+    if @_previous_state.status != task.status && !STATE_TRANSITIONS[@_previous_state.status].include?(task.status)
+      errs << "invalid status update"
     end
 
     errs

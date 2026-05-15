@@ -24,24 +24,130 @@ paths:
           type: string
       - name: status
         in: query
+        enum:
+        - created
+        - in_work
+        - paused
+        - completed
+        - canceled
         example: created
-        description: Status to filter by
+        description: "Status to filter by:\n * `created` \n * `in_work` \n * `paused`
+          \n * `completed` \n * `canceled` \n "
         required: false
         schema:
           type: string
       responses:
         '200':
           description: successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tasks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                          description: Id of a task
+                        title:
+                          type: string
+                          example: Example title
+                          description: Title of a task
+                        description:
+                          type: string
+                          example: Example description
+                          description: Description of a task
+                        scheduled_at:
+                          type: string
+                          example: '2070-01-01T00:00:00.000Z'
+                          description: Date a task is scheduled to
+                        status:
+                          type: string
+                          enum:
+                          - created
+                          - in_work
+                          - paused
+                          - completed
+                          - canceled
+                          example: in_work
+                          description: Status of a task
+                      required:
+                      - id
+                      - title
+                      - description
+                      - scheduled_at
+                      - status
+                required:
+                - tasks
         '422':
           description: unprocessable entity
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: invalid since_date, invalid status
+                    description: error messages separated by a comma with a whitespace
+                required:
+                - errors
     post:
       summary: create task
       parameters: []
       responses:
         '200':
           description: successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                    description: Id of the created task
+                  title:
+                    type: string
+                    example: Example title
+                    description: Title of the created task
+                  description:
+                    type: string
+                    example: Example description
+                    description: Description of the created task
+                  scheduled_at:
+                    type: string
+                    example: '2070-01-01T00:00:00.000Z'
+                    description: Date the created task is scheduled to
+                  status:
+                    type: string
+                    enum:
+                    - created
+                    example: created
+                    description: Status of the created task
+                required:
+                - id
+                - title
+                - description
+                - scheduled_at
+                - status
         '422':
           description: unprocessable entity
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: can't create a task in the past
+                    description: error messages separated by a comma with a whitespace
+                required:
+                - errors
       requestBody:
         content:
           application/json:
@@ -78,18 +184,125 @@ paths:
       responses:
         '200':
           description: successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                    description: Id of the requested task
+                  title:
+                    type: string
+                    example: Example title
+                    description: Title of the requested task
+                  description:
+                    type: string
+                    example: Example description
+                    description: Description of the requested task
+                  scheduled_at:
+                    type: string
+                    example: '2070-01-01T00:00:00.000Z'
+                    description: Date the requested task is scheduled to
+                  status:
+                    type: string
+                    enum:
+                    - created
+                    - in_work
+                    - paused
+                    - completed
+                    - canceled
+                    example: in_work
+                    description: Status of the requested task
+                required:
+                - id
+                - title
+                - description
+                - scheduled_at
+                - status
         '404':
           description: not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: task not found
+                    description: error messages separated by a comma with a whitespace
+                required:
+                - errors
     put:
       summary: update task
       parameters: []
       responses:
         '200':
           description: successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                    description: Id of the updated task
+                  title:
+                    type: string
+                    example: Updated title
+                    description: Title of the updated task
+                  description:
+                    type: string
+                    example: Updated description
+                    description: Description of the updated task
+                  scheduled_at:
+                    type: string
+                    example: '2071-01-01T00:00:00.000Z'
+                    description: Date the updated task is scheduled to
+                  status:
+                    type: string
+                    enum:
+                    - created
+                    - in_work
+                    - paused
+                    - completed
+                    - canceled
+                    example: in_work
+                    description: Status of the updated task
+                required:
+                - id
+                - title
+                - description
+                - scheduled_at
+                - status
         '404':
           description: not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: task not found
+                    description: error messages separated by a comma with a whitespace
+                required:
+                - errors
         '422':
           description: unprocessable entity
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: invalid status update
+                    description: error messages separated by a comma with a whitespace
+                required:
+                - errors
       requestBody:
         content:
           application/json:
@@ -111,22 +324,84 @@ paths:
                 status:
                   type: string
                   description: New status of the task to be updated
+                  enum:
+                  - created
+                  - in_work
+                  - paused
+                  - completed
+                  - canceled
                   example: in_work
               required:
               - title
               - description
               - scheduled_at
+              - status
     delete:
       summary: delete task
       responses:
         '200':
           description: successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                    description: Id of the deleted task
+                  title:
+                    type: string
+                    example: Example title
+                    description: Title of the deleted task
+                  description:
+                    type: string
+                    example: Example description
+                    description: Description of the deleted task
+                  scheduled_at:
+                    type: string
+                    example: '2071-01-01T00:00:00.000Z'
+                    description: Date the deleted task was scheduled to
+                  status:
+                    type: string
+                    enum:
+                    - canceled
+                    example: canceled
+                    description: Last status of the deleted task
+                required:
+                - id
+                - title
+                - description
+                - scheduled_at
+                - status
         '404':
           description: not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: task not found
+                    description: error messages separated by a comma with a whitespace
+                required:
+                - errors
         '422':
           description: unprocessable entity
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: can't delete a task with status other than 'canceled'
+                    description: error messages separated by a comma with a whitespace
+                required:
+                - errors
 servers:
 - url: http://{defaultHost}
   variables:
     defaultHost:
-      default: www.example.com
+      default: localhost:3001

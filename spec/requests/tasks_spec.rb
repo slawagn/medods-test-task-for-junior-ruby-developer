@@ -18,6 +18,7 @@ RSpec.describe 'tasks', type: :request do
       parameter name: :status,
         in: :query,
         type: :string,
+        enum: %w[created in_work paused completed canceled],
         example: "created",
         description: "Status to filter by",
         required: false
@@ -30,17 +31,51 @@ RSpec.describe 'tasks', type: :request do
       end
 
       response(200, 'successful') do
+        produces "application/json"
+
+        schema type: :object,
+          properties: {
+            tasks: {
+              type: :array,
+              items: {
+                type: :object,
+                properties: {
+                  id: {
+                    type: :integer,
+                    example: 1,
+                    description: "Id of a task"
+                  },
+                  title: {
+                    type: :string,
+                    example: "Example title",
+                    description: "Title of a task"
+                  },
+                  description: {
+                    type: :string,
+                    example: "Example description",
+                    description: "Description of a task"
+                  },
+                  scheduled_at: {
+                    type: :string,
+                    example: "2070-01-01T00:00:00.000Z",
+                    description: "Date a task is scheduled to"
+                  },
+                  status: {
+                    type: :string,
+                    enum: %w[created in_work paused completed canceled],
+                    example: "in_work",
+                    description: "Status of a task"
+                  }
+                },
+                required: %w[id title description scheduled_at status]
+              }
+            }
+          },
+          required: %w[tasks]
+
         let(:since_date) { "2026-01-02" }
         let(:until_date) { "2026-01-03" }
         let(:status) { :created }
-
-        # after do |example|
-        #   example.metadata[:response][:content] = {
-        #     'application/json' => {
-        #       example: JSON.parse(response.body, symbolize_names: true)
-        #     }
-        #   }
-        # end
 
         run_test! do |response|
           data = JSON.parse(response.body)
@@ -50,6 +85,18 @@ RSpec.describe 'tasks', type: :request do
       end
 
       response(422, 'unprocessable entity') do
+        produces "application/json"
+
+        schema type: :object,
+          properties: {
+            errors: {
+              type: :string,
+              example: "invalid since_date, invalid status",
+              description: "error messages separated by a comma with a whitespace"
+            }
+          },
+          required: %w[errors]
+
         let(:since_date) { "foobar" }
         let(:until_date) { "2026-01-03" }
         let(:status) { :nonexistent_status }
@@ -88,6 +135,39 @@ RSpec.describe 'tasks', type: :request do
       }
 
       response(200, 'successful') do
+        produces "application/json"
+
+        schema type: :object,
+          properties: {
+            id: {
+              type: :integer,
+              example: 1,
+              description: "Id of the created task"
+            },
+            title: {
+              type: :string,
+              example: "Example title",
+              description: "Title of the created task"
+            },
+            description: {
+              type: :string,
+              example: "Example description",
+              description: "Description of the created task"
+            },
+            scheduled_at: {
+              type: :string,
+              example: "2070-01-01T00:00:00.000Z",
+              description: "Date the created task is scheduled to"
+            },
+            status: {
+              type: :string,
+              enum: %w[created],
+              example: "created",
+              description: "Status of the created task"
+            }
+          },
+          required: %w[id title description scheduled_at status]
+
         let(:task) do
           {
             title: "Foo",
@@ -105,6 +185,18 @@ RSpec.describe 'tasks', type: :request do
       end
 
       response(422, 'unprocessable entity') do
+        produces "application/json"
+
+        schema type: :object,
+          properties: {
+            errors: {
+              type: :string,
+              example: "can't create a task in the past",
+              description: "error messages separated by a comma with a whitespace"
+            }
+          },
+          required: %w[errors]
+
         let(:task) do
           {
             title: "Foo",
@@ -132,6 +224,39 @@ RSpec.describe 'tasks', type: :request do
 
     get('show task') do
       response(200, 'successful') do
+        produces "application/json"
+
+        schema type: :object,
+          properties: {
+            id: {
+              type: :integer,
+              example: 1,
+              description: "Id of the requested task"
+            },
+            title: {
+              type: :string,
+              example: "Example title",
+              description: "Title of the requested task"
+            },
+            description: {
+              type: :string,
+              example: "Example description",
+              description: "Description of the requested task"
+            },
+            scheduled_at: {
+              type: :string,
+              example: "2070-01-01T00:00:00.000Z",
+              description: "Date the requested task is scheduled to"
+            },
+            status: {
+              type: :string,
+              enum: %w[created in_work paused completed canceled],
+              example: "in_work",
+              description: "Status of the requested task"
+            }
+          },
+          required: %w[id title description scheduled_at status]
+
         let(:id) { task.id }
         let(:task) { create :db_task, status: :created }
 
@@ -144,6 +269,16 @@ RSpec.describe 'tasks', type: :request do
       end
 
       response(404, 'not found') do
+        schema type: :object,
+          properties: {
+            errors: {
+              type: :string,
+              example: "task not found",
+              description: "error messages separated by a comma with a whitespace"
+            }
+          },
+          required: %w[errors]
+
         let(:id) { 67 }
 
         run_test! do |response|
@@ -178,13 +313,47 @@ RSpec.describe 'tasks', type: :request do
           status: {
             type: :string,
             description: "New status of the task to be updated",
+            enum: %w[created in_work paused completed canceled],
             example: "in_work"
           }
         },
-        required: %w[title description scheduled_at]
+        required: %w[title description scheduled_at status]
       }
 
       response(200, 'successful') do
+        produces "application/json"
+
+        schema type: :object,
+          properties: {
+            id: {
+              type: :integer,
+              example: 1,
+              description: "Id of the updated task"
+            },
+            title: {
+              type: :string,
+              example: "Updated title",
+              description: "Title of the updated task"
+            },
+            description: {
+              type: :string,
+              example: "Updated description",
+              description: "Description of the updated task"
+            },
+            scheduled_at: {
+              type: :string,
+              example: "2071-01-01T00:00:00.000Z",
+              description: "Date the updated task is scheduled to"
+            },
+            status: {
+              type: :string,
+              enum: %w[created in_work paused completed canceled],
+              example: "in_work",
+              description: "Status of the updated task"
+            }
+          },
+          required: %w[id title description scheduled_at status]
+
         let(:id) { existing_task.id }
         let(:task) do
           {
@@ -205,6 +374,16 @@ RSpec.describe 'tasks', type: :request do
       end
 
       response(404, 'not found') do
+        schema type: :object,
+          properties: {
+            errors: {
+              type: :string,
+              example: "task not found",
+              description: "error messages separated by a comma with a whitespace"
+            }
+          },
+          required: %w[errors]
+
         let(:id) { 67 }
         let(:task) do
           {
@@ -223,6 +402,16 @@ RSpec.describe 'tasks', type: :request do
       end
 
       response(422, 'unprocessable entity') do
+        schema type: :object,
+          properties: {
+            errors: {
+              type: :string,
+              example: "invalid status update",
+              description: "error messages separated by a comma with a whitespace"
+            }
+          },
+          required: %w[errors]
+
         let(:id) { existing_task.id }
         let(:task) do
           {
@@ -244,6 +433,39 @@ RSpec.describe 'tasks', type: :request do
 
     delete('delete task') do
       response(200, 'successful') do
+        produces "application/json"
+
+        schema type: :object,
+          properties: {
+            id: {
+              type: :integer,
+              example: 1,
+              description: "Id of the deleted task"
+            },
+            title: {
+              type: :string,
+              example: "Example title",
+              description: "Title of the deleted task"
+            },
+            description: {
+              type: :string,
+              example: "Example description",
+              description: "Description of the deleted task"
+            },
+            scheduled_at: {
+              type: :string,
+              example: "2071-01-01T00:00:00.000Z",
+              description: "Date the deleted task was scheduled to"
+            },
+            status: {
+              type: :string,
+              enum: %w[canceled],
+              example: "canceled",
+              description: "Last status of the deleted task"
+            }
+          },
+          required: %w[id title description scheduled_at status]
+
         let(:id) { existing_task.id }
         let(:existing_task) { create :db_task, status: :canceled }
 
@@ -256,6 +478,16 @@ RSpec.describe 'tasks', type: :request do
       end
 
       response(404, 'not found') do
+        schema type: :object,
+          properties: {
+            errors: {
+              type: :string,
+              example: "task not found",
+              description: "error messages separated by a comma with a whitespace"
+            }
+          },
+          required: %w[errors]
+
         let(:id) { 67 }
 
         run_test! do |response|
@@ -266,6 +498,16 @@ RSpec.describe 'tasks', type: :request do
       end
 
       response(422, 'unprocessable entity') do
+        schema type: :object,
+          properties: {
+            errors: {
+              type: :string,
+              example: "can't delete a task with status other than 'canceled'",
+              description: "error messages separated by a comma with a whitespace"
+            }
+          },
+          required: %w[errors]
+
         let(:id) { existing_task.id }
         let(:existing_task) { create :db_task, status: :created }
 

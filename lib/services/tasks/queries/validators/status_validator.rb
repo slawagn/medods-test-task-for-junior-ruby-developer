@@ -3,7 +3,7 @@ class Services::Tasks::Queries::Validators::StatusValidator
     errs = []
 
     unless query.status.nil? || Domain::Task::VALID_STATUSES.include?(query.status)
-      errs << "invalid status: #{query.status}"
+      errs << "invalid status"
     end
 
     errs
