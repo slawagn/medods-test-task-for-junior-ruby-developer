@@ -1,4 +1,6 @@
 class Domain::Task
+  include Mixins::Validatable
+
   VALID_STATUSES = [
     :created,
     :in_work,
@@ -11,8 +13,7 @@ class Domain::Task
     :title,
     :description,
     :scheduled_at,
-    :status,
-    :errors
+    :status
 
   def initialize(
     id: nil,
@@ -26,15 +27,5 @@ class Domain::Task
     @description = description
     @scheduled_at = scheduled_at
     @status = status
-
-    @errors = {}
-  end
-
-  def validate!(*validators)
-    @errors =
-      validators
-        .map { |validator| validator.errors(self) }
-        .flatten
-        .compact
   end
 end
