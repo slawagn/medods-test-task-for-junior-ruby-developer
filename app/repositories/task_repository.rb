@@ -14,6 +14,8 @@ class TaskRepository
     db_tasks = db_tasks.where("scheduled_at < ?", query.until_date) unless query.until_date.nil?
     db_tasks = db_tasks.where(status: query.status) unless query.status.nil?
 
+    db_tasks = db_tasks.order(scheduled_at: :asc)
+
     db_tasks.map { |db_task| from_db_task(db_task) }
   end
 
