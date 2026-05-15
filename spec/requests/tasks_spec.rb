@@ -25,7 +25,7 @@ RSpec.describe 'tasks', type: :request do
 
       before do
         create :db_task, status: :created, scheduled_at: Time.zone.parse("2026-01-01")
-        create :db_task, status: :created, scheduled_at: Time.zone.parse("2026-01-02")
+        create :db_task, :with_tags, status: :created, scheduled_at: Time.zone.parse("2026-01-02")
         create :db_task, status: :in_work, scheduled_at: Time.zone.parse("2026-01-02")
         create :db_task, status: :created, scheduled_at: Time.zone.parse("2026-01-03")
       end
@@ -65,9 +65,28 @@ RSpec.describe 'tasks', type: :request do
                     enum: %w[created in_work paused completed canceled],
                     example: "in_work",
                     description: "Status of a task"
+                  },
+                  tags: {
+                    type: :array,
+                    items: {
+                      type: :object,
+                      properties: {
+                        id: {
+                          type: :integer,
+                          example: 1,
+                          description: "Id of a task's tag"
+                        },
+                        title: {
+                          type: :string,
+                          example: "reports",
+                          description: "Title of a task's tag"
+                        }
+                      },
+                      required: %w[id title]
+                    }
                   }
                 },
-                required: %w[id title description scheduled_at status]
+                required: %w[id title description scheduled_at status tags]
               }
             }
           },
@@ -164,9 +183,29 @@ RSpec.describe 'tasks', type: :request do
               enum: %w[created],
               example: "created",
               description: "Status of the created task"
+            },
+            tags: {
+              type: :array,
+              items: {
+                  type: :object,
+                  properties: {
+                    id: {
+                      type: :integer,
+                      example: 1,
+                      description: "Id of the created task's tag"
+                    },
+                    title: {
+                      type: :string,
+                      example: "reports",
+                      description: "Title of the created task's tag"
+                    }
+                  },
+                  required: %w[id title]
+              },
+              example: []
             }
           },
-          required: %w[id title description scheduled_at status]
+          required: %w[id title description scheduled_at status tags]
 
         let(:task) do
           {
@@ -253,12 +292,31 @@ RSpec.describe 'tasks', type: :request do
               enum: %w[created in_work paused completed canceled],
               example: "in_work",
               description: "Status of the requested task"
+            },
+            tags: {
+              type: :array,
+              items: {
+                  type: :object,
+                  properties: {
+                    id: {
+                      type: :integer,
+                      example: 1,
+                      description: "Id of the requested task's tag"
+                    },
+                    title: {
+                      type: :string,
+                      example: "reports",
+                      description: "Title of the requested task's tag"
+                    }
+                  },
+                  required: %w[id title]
+              }
             }
           },
-          required: %w[id title description scheduled_at status]
+          required: %w[id title description scheduled_at status tags]
 
         let(:id) { task.id }
-        let(:task) { create :db_task, status: :created }
+        let(:task) { create :db_task, :with_tags, status: :created }
 
         run_test! do |response|
           data = JSON.parse(response.body)
@@ -350,9 +408,28 @@ RSpec.describe 'tasks', type: :request do
               enum: %w[created in_work paused completed canceled],
               example: "in_work",
               description: "Status of the updated task"
+            },
+            tags: {
+              type: :array,
+              items: {
+                  type: :object,
+                  properties: {
+                    id: {
+                      type: :integer,
+                      example: 1,
+                      description: "Id of the updated task's tag"
+                    },
+                    title: {
+                      type: :string,
+                      example: "reports",
+                      description: "Title of the updated task's tag"
+                    }
+                  },
+                  required: %w[id title]
+              }
             }
           },
-          required: %w[id title description scheduled_at status]
+          required: %w[id title description scheduled_at status tags]
 
         let(:id) { existing_task.id }
         let(:task) do
@@ -363,7 +440,7 @@ RSpec.describe 'tasks', type: :request do
             status: :in_work
           }
         end
-        let(:existing_task) { create :db_task, status: :created }
+        let(:existing_task) { create :db_task, :with_tags, status: :created }
 
         run_test! do |response|
           data = JSON.parse(response.body)
@@ -462,12 +539,31 @@ RSpec.describe 'tasks', type: :request do
               enum: %w[canceled],
               example: "canceled",
               description: "Last status of the deleted task"
+            },
+            tags: {
+              type: :array,
+              items: {
+                  type: :object,
+                  properties: {
+                    id: {
+                      type: :integer,
+                      example: 1,
+                      description: "Id of the deleted task's tag"
+                    },
+                    title: {
+                      type: :string,
+                      example: "reports",
+                      description: "Title of the deleted task's tag"
+                    }
+                  },
+                  required: %w[id title]
+              }
             }
           },
-          required: %w[id title description scheduled_at status]
+          required: %w[id title description scheduled_at status tags]
 
         let(:id) { existing_task.id }
-        let(:existing_task) { create :db_task, status: :canceled }
+        let(:existing_task) { create :db_task, :with_tags, status: :canceled }
 
         run_test! do |response|
           data = JSON.parse(response.body)

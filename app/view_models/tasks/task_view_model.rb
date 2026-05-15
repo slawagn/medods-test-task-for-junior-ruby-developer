@@ -3,7 +3,8 @@ class Tasks::TaskViewModel
     :title,
     :description,
     :scheduled_at,
-    :status
+    :status,
+    :tags
 
   def initialize(task)
     @id = task.id
@@ -11,6 +12,7 @@ class Tasks::TaskViewModel
     @description = task.description
     @scheduled_at = task.scheduled_at
     @status = task.status
+    @tags = task.tags.map { |tag| TagViewModel.new(tag) }
   end
 
   def as_json
@@ -19,7 +21,8 @@ class Tasks::TaskViewModel
       "title": title,
       "description": description,
       "scheduled_at": scheduled_at,
-      "status": status
+      "status": status,
+      "tags": tags
     }
   end
 end

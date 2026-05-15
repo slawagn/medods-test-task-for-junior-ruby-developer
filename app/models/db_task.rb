@@ -1,6 +1,10 @@
 class DbTask < ApplicationRecord
   self.table_name = "tasks"
 
+  has_and_belongs_to_many :db_tags,
+    foreign_key: :task_id,
+    association_foreign_key: :tag_id
+
   enum :status,
     {
       created: 0,

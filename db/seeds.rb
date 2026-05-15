@@ -7,3 +7,7 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+[ "reports", "operations", "call" ].each do |tag_title|
+  DbTag.find_or_create_by!(title: tag_title)
+end

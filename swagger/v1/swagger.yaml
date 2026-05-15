@@ -75,12 +75,29 @@ paths:
                           - canceled
                           example: in_work
                           description: Status of a task
+                        tags:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                                example: 1
+                                description: Id of a task's tag
+                              title:
+                                type: string
+                                example: reports
+                                description: Title of a task's tag
+                            required:
+                            - id
+                            - title
                       required:
                       - id
                       - title
                       - description
                       - scheduled_at
                       - status
+                      - tags
                 required:
                 - tasks
         '422':
@@ -129,12 +146,30 @@ paths:
                     - created
                     example: created
                     description: Status of the created task
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                          description: Id of the created task's tag
+                        title:
+                          type: string
+                          example: reports
+                          description: Title of the created task's tag
+                      required:
+                      - id
+                      - title
+                    example: []
                 required:
                 - id
                 - title
                 - description
                 - scheduled_at
                 - status
+                - tags
         '422':
           description: unprocessable entity
           content:
@@ -215,12 +250,29 @@ paths:
                     - canceled
                     example: in_work
                     description: Status of the requested task
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                          description: Id of the requested task's tag
+                        title:
+                          type: string
+                          example: reports
+                          description: Title of the requested task's tag
+                      required:
+                      - id
+                      - title
                 required:
                 - id
                 - title
                 - description
                 - scheduled_at
                 - status
+                - tags
         '404':
           description: not found
           content:
@@ -271,12 +323,29 @@ paths:
                     - canceled
                     example: in_work
                     description: Status of the updated task
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                          description: Id of the updated task's tag
+                        title:
+                          type: string
+                          example: reports
+                          description: Title of the updated task's tag
+                      required:
+                      - id
+                      - title
                 required:
                 - id
                 - title
                 - description
                 - scheduled_at
                 - status
+                - tags
         '404':
           description: not found
           content:
@@ -368,12 +437,29 @@ paths:
                     - canceled
                     example: canceled
                     description: Last status of the deleted task
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                          description: Id of the deleted task's tag
+                        title:
+                          type: string
+                          example: reports
+                          description: Title of the deleted task's tag
+                      required:
+                      - id
+                      - title
                 required:
                 - id
                 - title
                 - description
                 - scheduled_at
                 - status
+                - tags
         '404':
           description: not found
           content:

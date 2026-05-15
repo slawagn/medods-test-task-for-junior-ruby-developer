@@ -13,19 +13,22 @@ class Domain::Task
     :title,
     :description,
     :scheduled_at,
-    :status
+    :status,
+    :tags
 
   def initialize(
     id: nil,
     title:,
     description:,
     scheduled_at:,
-    status:
+    status:,
+    tags: []
   )
     @id = id
     @title = title
     @description = description
     @scheduled_at = scheduled_at
     @status = status
+    @tags = tags
   end
 end

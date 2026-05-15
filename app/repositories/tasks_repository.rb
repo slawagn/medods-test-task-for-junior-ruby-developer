@@ -8,7 +8,7 @@ class TasksRepository
   end
 
   def by_date_and_status(query)
-    db_tasks = DbTask.all
+    db_tasks = DbTask.includes(:db_tags).all
 
     db_tasks = db_tasks.where("scheduled_at > ?", query.since_date) unless query.since_date.nil?
     db_tasks = db_tasks.where("scheduled_at < ?", query.until_date) unless query.until_date.nil?
@@ -54,7 +54,13 @@ class TasksRepository
       title: db_task.title,
       description: db_task.description,
       scheduled_at: db_task.scheduled_at,
-      status: db_task.status.to_sym
+      status: db_task.status.to_sym,
+      tags: db_task.db_tags.map do |db_tag|
+        Domain::Tag.new(
+          id: db_tag.id,
+          title: db_tag.title
+        )
+      end
     )
   end
 end
