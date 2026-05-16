@@ -147,11 +147,11 @@ class Services::TasksService
     end
   end
 
-  def remove_tag(
+  def unassign_tag(
     task_id:,
     tag_title:
   )
-    task, err = @_tasks_repository.remove_tag(task_id, tag_title)
+    task, err = @_tasks_repository.unassign_tag(task_id, tag_title)
     case err
     when :task_not_found
       raise Errors::TaskNotFound, "task not found"

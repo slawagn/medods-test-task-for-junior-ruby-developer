@@ -61,7 +61,7 @@ class TasksRepository
     return nil, :task_not_found
   end
 
-  def remove_tag(task_id, tag_title)
+  def unassign_tag(task_id, tag_title)
     db_task = DbTask.find(task_id)
     db_tag = db_task.db_tags.find_by(title: tag_title)
 

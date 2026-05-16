@@ -82,9 +82,9 @@ class TasksController < ApplicationController
     render json: { errors: e }, status: :unprocessable_entity
   end
 
-  def remove_tag
+  def unassign_tag
     task =
-      @_tasks_service.remove_tag(
+      @_tasks_service.unassign_tag(
         task_id: params[:id],
         tag_title: params[:title]
       )
