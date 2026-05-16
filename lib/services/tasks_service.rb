@@ -1,7 +1,8 @@
 class Services::TasksService
   module Errors
-    class InvalidTaskQuery < StandardError; end
     class TaskNotFound < StandardError; end
+    class TagNotFound < StandardError; end
+    class InvalidTaskQuery < StandardError; end
     class InvalidTaskCreation < StandardError; end
     class InvalidTaskUpdate < StandardError; end
     class InvalidTaskDestruction < StandardError; end
@@ -10,11 +11,9 @@ class Services::TasksService
 
   def initialize(
     tasks_repository:,
-    tags_repository:,
     time_now:
   )
     @_tasks_repository = tasks_repository
-    @_tags_repository = tags_repository
     @_time_now = time_now
   end
 
@@ -37,7 +36,14 @@ class Services::TasksService
   end
 
   def find(id)
-    @_tasks_repository.find(id) or raise Errors::TaskNotFound, "task not found"
+    task, err = @_tasks_repository.find(id)
+
+    case err
+    when :task_not_found
+      raise Errors::TaskNotFound, "task not found"
+    else
+      task
+    end
   end
 
   def create(
@@ -61,7 +67,9 @@ class Services::TasksService
       raise Errors::InvalidTaskCreation, new_task.errors.join(", ")
     end
 
-    @_tasks_repository.save(new_task)
+    task, _ = @_tasks_repository.save(new_task)
+
+    task
   end
 
   def update(
@@ -71,7 +79,11 @@ class Services::TasksService
     scheduled_at:,
     status:
   )
-    current_task_state = @_tasks_repository.find(id) or raise Errors::TaskNotFound, "task not found"
+    current_task_state, err = @_tasks_repository.find(id)
+    case err
+    when :task_not_found
+      raise Errors::TaskNotFound, "task not found"
+    end
 
     updated_task =
       Domain::Task.new(
@@ -90,11 +102,17 @@ class Services::TasksService
       raise Errors::InvalidTaskUpdate, updated_task.errors.join(", ")
     end
 
-    @_tasks_repository.save(updated_task)
+    task, _ = @_tasks_repository.save(updated_task)
+
+    task
   end
 
   def destroy(id:)
-    task = @_tasks_repository.find(id) or raise Errors::TaskNotFound, "task not found"
+    task, err = @_tasks_repository.find(id)
+    case err
+    when :task_not_found
+      raise Errors::TaskNotFound, "task not found"
+    end
 
     task.validate!(
       Domain::Task::Validators::DestroyValidator.new
@@ -103,7 +121,9 @@ class Services::TasksService
       raise Errors::InvalidTaskDestruction, task.errors.join(", ")
     end
 
-    @_tasks_repository.destroy(id)
+    task, _ = @_tasks_repository.destroy(id)
+
+    task
   end
 
   def assign_tag(
@@ -112,13 +132,33 @@ class Services::TasksService
   )
     tag = Domain::Tag.new(title: tag_title)
     tag.validate!(
-      Domain::Tag::Validators::GeneralValidator.new
+      Domain::Tag::Validators::AssignmentValidator.new
     )
     unless tag.errors.empty?
       raise Errors::InvalidTag, tag.errors.join(", ")
     end
 
-    @_tasks_repository.assign_tag(task_id, tag.title) or
+    task, err = @_tasks_repository.assign_tag(task_id, tag.title)
+    case err
+    when :task_not_found
       raise Errors::TaskNotFound, "task not found"
+    else
+      task
+    end
+  end
+
+  def remove_tag(
+    task_id:,
+    tag_title:
+  )
+    task, err = @_tasks_repository.remove_tag(task_id, tag_title)
+    case err
+    when :task_not_found
+      raise Errors::TaskNotFound, "task not found"
+    when :tag_not_found
+      raise Errors::TagNotFound, "tag not found"
+    else
+      task
+    end
   end
 end

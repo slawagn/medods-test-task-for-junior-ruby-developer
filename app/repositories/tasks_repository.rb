@@ -2,9 +2,9 @@ class TasksRepository
   def find(id)
     db_task = DbTask.find(id)
 
-    from_db_task(db_task)
+    return from_db_task(db_task), nil
   rescue ActiveRecord::RecordNotFound
-    nil
+    return nil, :task_not_found
   end
 
   def by_date_and_status(query)
@@ -34,9 +34,18 @@ class TasksRepository
     )
     db_task.save!
 
-    from_db_task(db_task)
+    return from_db_task(db_task), nil
   rescue ActiveRecord::RecordNotFound
-    nil
+    return nil, :task_not_found
+  end
+
+  def destroy(id)
+    db_task = DbTask.find(id)
+    db_task.destroy!
+
+    return from_db_task(db_task), nil
+  rescue ActiveRecord::RecordNotFound
+    return nil, :task_not_found
   end
 
   def assign_tag(task_id, tag_title)
@@ -47,16 +56,24 @@ class TasksRepository
       db_task.db_tags << db_tag
     end
 
-    from_db_task(db_task)
+    return from_db_task(db_task), nil
   rescue ActiveRecord::RecordNotFound
-    nil
+    return nil, :task_not_found
   end
 
-  def destroy(id)
-    db_task = DbTask.find(id)
-    db_task.destroy!
+  def remove_tag(task_id, tag_title)
+    db_task = DbTask.find(task_id)
+    db_tag = db_task.db_tags.find_by(title: tag_title)
 
-    from_db_task(db_task)
+    unless db_task.db_tags.include?(db_tag)
+      return nil, :tag_not_found
+    end
+
+    db_task.db_tags.delete(db_tag)
+
+    return from_db_task(db_task), nil
+  rescue ActiveRecord::RecordNotFound
+    return nil, :task_not_found
   end
 
   private

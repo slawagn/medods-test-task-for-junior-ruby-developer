@@ -1,4 +1,4 @@
-class Domain::Tag::Validators::GeneralValidator
+class Domain::Tag::Validators::AssignmentValidator
   def errors(tag)
     errs = []
 

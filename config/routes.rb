@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   resources "tasks", only: %i[index show create update destroy] do
     member do
       post "assign_tag"
+      delete "remove_tag"
     end
   end
 end

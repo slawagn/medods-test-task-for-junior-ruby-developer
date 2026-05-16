@@ -3,7 +3,6 @@ class TasksController < ApplicationController
     @_tasks_service =
       Services::TasksService.new(
         tasks_repository: TasksRepository.new,
-        tags_repository: TagsRepository.new,
         time_now: Time.zone.now
       )
   end
@@ -81,6 +80,20 @@ class TasksController < ApplicationController
     render json: { errors: e }, status: :not_found
   rescue Services::TasksService::Errors::InvalidTag => e
     render json: { errors: e }, status: :unprocessable_entity
+  end
+
+  def remove_tag
+    task =
+      @_tasks_service.remove_tag(
+        task_id: params[:id],
+        tag_title: params[:title]
+      )
+
+    render json: Tasks::TaskViewModel.new(task)
+  rescue Services::TasksService::Errors::TaskNotFound => e
+    render json: { errors: e }, status: :not_found
+  rescue Services::TasksService::Errors::TagNotFound => e
+    render json: { errors: e }, status: :not_found
   end
 
   private
