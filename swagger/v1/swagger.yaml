@@ -4,6 +4,64 @@ info:
   title: API V1
   version: v1
 paths:
+  "/tags":
+    get:
+      summary: list tags
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                          description: Id of a tag
+                        title:
+                          type: string
+                          example: операции
+                          description: Title of a tag
+                      required:
+                      - id
+                      - title
+                required:
+                - tags
+  "/tags/prune_orphans":
+    delete:
+      summary: prune orphaned tags
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                          description: Id of a tag
+                        title:
+                          type: string
+                          example: orphan tag
+                          description: Title of a tag
+                      required:
+                      - id
+                      - title
+                required:
+                - tags
   "/tasks":
     get:
       summary: list tasks

@@ -15,7 +15,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources "tags", only: %i[] do
+  resources "tags", only: %i[index] do
     collection do
       delete "prune_orphans"
     end

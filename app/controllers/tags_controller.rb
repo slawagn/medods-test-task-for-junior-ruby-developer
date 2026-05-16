@@ -6,6 +6,15 @@ class TagsController < ApplicationController
       )
   end
 
+  def index
+    tags = @_tags_service.all
+
+    render json:
+      Tags::TagsViewModel.new(
+        tags: tags.map { |tag| Tags::TagViewModel.new(tag) }
+      )
+  end
+
   def prune_orphans
     pruned_tags = @_tags_service.prune_orphans
 

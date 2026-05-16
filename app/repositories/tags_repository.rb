@@ -1,4 +1,13 @@
 class TagsRepository
+  def all
+    db_tags =
+      DbTag
+        .all
+        .order(id: :desc)
+
+    db_tags.map { |db_tag| from_db_tag(db_tag) }
+  end
+
   def prune_orphans(except_titles:)
     db_tags =
       DbTag
