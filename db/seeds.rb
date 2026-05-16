@@ -8,6 +8,6 @@
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
 
-[ "отчетность", "операции", "звонок" ].each do |tag_title|
+[ "отчётность", "операции", "звонок" ].each do |tag_title|
   DbTag.find_or_create_by!(title: tag_title)
 end

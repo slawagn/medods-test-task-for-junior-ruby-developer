@@ -1,6 +1,8 @@
 class Domain::Tag
   include Mixins::Validatable
 
+  PROTECTED_TITLES = %w[отчётность операции звонок]
+
   attr_reader :id,
     :title
 

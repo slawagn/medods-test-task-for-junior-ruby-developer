@@ -14,4 +14,10 @@ Rails.application.routes.draw do
       delete "unassign_tag"
     end
   end
+
+  resources "tags", only: %i[] do
+    collection do
+      delete "prune_orphans"
+    end
+  end
 end
