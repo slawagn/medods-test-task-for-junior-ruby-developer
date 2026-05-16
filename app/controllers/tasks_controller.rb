@@ -86,7 +86,7 @@ class TasksController < ApplicationController
     task =
       @_tasks_service.unassign_tag(
         task_id: params[:id],
-        tag_title: params[:title]
+        tag_title: unassign_tag_strong_params[:tag][:title]
       )
 
     render json: Tasks::TaskViewModel.new(task)
@@ -107,6 +107,10 @@ class TasksController < ApplicationController
   end
 
   def assign_tag_strong_params
+    params.expect(task: { tag: %i[title] })
+  end
+
+  def unassign_tag_strong_params
     params.expect(task: { tag: %i[title] })
   end
 end

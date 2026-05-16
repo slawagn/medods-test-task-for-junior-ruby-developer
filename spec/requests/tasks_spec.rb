@@ -700,13 +700,30 @@ RSpec.describe "tasks", type: :request do
 
         let(:id) { existing_task.id }
         let(:task) { { tag: { title: "новый тег" } } }
-        let!(:existing_task) { create :db_task }
 
-        run_test! do |response|
-          data = JSON.parse(response.body)
+        context "when tag is not assigned to the task yet" do
+          let!(:existing_task) { create :db_task }
 
-          expect(data["id"]).to eq(id)
-          expect(data["tags"].first["title"]).to eq("новый тег")
+          run_test! do |response|
+            data = JSON.parse(response.body)
+
+            expect(data["id"]).to eq(id)
+            expect(data["tags"].first["title"]).to eq("новый тег")
+          end
+        end
+
+        context "when tag is already assigned to the task" do
+          let!(:existing_task) do
+            create :db_task,
+              db_tags: [ create(:db_tag, title: "новый тег") ]
+          end
+
+          run_test! do |response|
+            data = JSON.parse(response.body)
+
+            expect(data["id"]).to eq(id)
+            expect(data["tags"].size).to eq(1)
+          end
         end
       end
 
@@ -750,6 +767,140 @@ RSpec.describe "tasks", type: :request do
           data = JSON.parse(response.body)
 
           expect(data["errors"]).not_to be_nil
+        end
+      end
+    end
+  end
+
+  path "/tasks/{id}/unassign_tag" do
+    parameter name: "id",
+      in: :path,
+      type: :string,
+      example: 1,
+      description: "Id of the task",
+      required: true
+
+    delete("unassign tag from task") do
+      consumes "application/json"
+
+      parameter name: :task, in: :body, schema: {
+        type: :object,
+        properties: {
+          tag: {
+            type: :object,
+            properties: {
+              title: {
+                type: :string,
+                example: "тег для удаления",
+                description: "Title of the tag to be unassigned from the task"
+              }
+            },
+            required: %i[title]
+          }
+        },
+        required: %i[tag]
+      }
+
+      response(200, "successful") do
+        produces "application/json"
+
+        schema type: :object,
+          properties: {
+            id: {
+              type: :integer,
+              example: 1,
+              description: "Id of the task"
+            },
+            title: {
+              type: :string,
+              example: "Example title",
+              description: "Title of the task"
+            },
+            description: {
+              type: :string,
+              example: "Example description",
+              description: "Description of the task"
+            },
+            scheduled_at: {
+              type: :string,
+              example: "2071-01-01T00:00:00.000Z",
+              description: "Date the task is scheduled to"
+            },
+            status: {
+              type: :string,
+              enum: %w[created in_work paused completed canceled],
+              example: "canceled",
+              description: "Status of the task"
+            },
+            tags: {
+              type: :array,
+              items: {
+                  type: :object,
+                  properties: {
+                    id: {
+                      type: :integer,
+                      example: 1,
+                      description: "Id of the task's tag"
+                    },
+                    title: {
+                      type: :string,
+                      example: "операции",
+                      description: "Title of the task's tag"
+                    }
+                  },
+                  required: %w[id title]
+              }
+            }
+          },
+          required: %w[id title description scheduled_at status tags]
+
+        let(:id) { existing_task.id }
+        let(:task) { { tag: { title: "тег для удаления" } } }
+        let!(:existing_task) do
+          create :db_task,
+            db_tags: [ create(:db_tag, title: "тег для удаления") ]
+        end
+
+        run_test! do |response|
+          data = JSON.parse(response.body)
+
+          expect(data["id"]).to eq(id)
+          expect(data["tags"]).to be_empty
+        end
+      end
+
+      response(404, "not found") do
+        schema type: :object,
+          properties: {
+            errors: {
+              type: :string,
+              example: "task not found",
+              description: "error messages separated by a comma with a whitespace"
+            }
+          },
+          required: %w[errors]
+
+        context "when task is not found" do
+          let(:id) { 67 }
+          let(:task) { { tag: { title: "тег для удаления" } } }
+
+          run_test! do |response|
+            data = JSON.parse(response.body)
+
+            expect(data["errors"]).not_to be_nil
+          end
+        end
+
+        context "when tag is not found" do
+          let(:id) { existing_task.id }
+          let(:task) { { tag: { title: "тег для удаления" } } }
+          let!(:existing_task) { create :db_task }
+
+          run_test! do |response|
+            data = JSON.parse(response.body)
+
+            expect(data["errors"]).not_to be_nil
+          end
         end
       end
     end

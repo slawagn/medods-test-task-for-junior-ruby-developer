@@ -598,6 +598,105 @@ paths:
                   - title
               required:
               - tag
+  "/tasks/{id}/unassign_tag":
+    parameters:
+    - name: id
+      in: path
+      example: 1
+      description: Id of the task
+      required: true
+      schema:
+        type: string
+    delete:
+      summary: unassign tag from task
+      parameters: []
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                    description: Id of the task
+                  title:
+                    type: string
+                    example: Example title
+                    description: Title of the task
+                  description:
+                    type: string
+                    example: Example description
+                    description: Description of the task
+                  scheduled_at:
+                    type: string
+                    example: '2071-01-01T00:00:00.000Z'
+                    description: Date the task is scheduled to
+                  status:
+                    type: string
+                    enum:
+                    - created
+                    - in_work
+                    - paused
+                    - completed
+                    - canceled
+                    example: canceled
+                    description: Status of the task
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                          description: Id of the task's tag
+                        title:
+                          type: string
+                          example: операции
+                          description: Title of the task's tag
+                      required:
+                      - id
+                      - title
+                required:
+                - id
+                - title
+                - description
+                - scheduled_at
+                - status
+                - tags
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: task not found
+                    description: error messages separated by a comma with a whitespace
+                required:
+                - errors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tag:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      example: тег для удаления
+                      description: Title of the tag to be unassigned from the task
+                  required:
+                  - title
+              required:
+              - tag
 servers:
 - url: http://{defaultHost}
   variables:
