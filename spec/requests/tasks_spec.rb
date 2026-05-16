@@ -1,8 +1,8 @@
-require 'swagger_helper'
+require "swagger_helper"
 
-RSpec.describe 'tasks', type: :request do
-  path '/tasks' do
-    get('list tasks') do
+RSpec.describe "tasks", type: :request do
+  path "/tasks" do
+    get("list tasks") do
       parameter name: :since_date,
         in: :query,
         type: :string,
@@ -30,7 +30,7 @@ RSpec.describe 'tasks', type: :request do
         create :db_task, status: :created, scheduled_at: Time.zone.parse("2026-01-03")
       end
 
-      response(200, 'successful') do
+      response(200, "successful") do
         produces "application/json"
 
         schema type: :object,
@@ -78,7 +78,7 @@ RSpec.describe 'tasks', type: :request do
                         },
                         title: {
                           type: :string,
-                          example: "reports",
+                          example: "операции",
                           description: "Title of a task's tag"
                         }
                       },
@@ -103,7 +103,7 @@ RSpec.describe 'tasks', type: :request do
         end
       end
 
-      response(422, 'unprocessable entity') do
+      response(422, "unprocessable entity") do
         produces "application/json"
 
         schema type: :object,
@@ -128,8 +128,8 @@ RSpec.describe 'tasks', type: :request do
       end
     end
 
-    post('create task') do
-      consumes 'application/json'
+    post("create task") do
+      consumes "application/json"
 
       parameter name: :task, in: :body, schema: {
         type: :object,
@@ -153,7 +153,7 @@ RSpec.describe 'tasks', type: :request do
         required: %w[title description scheduled_at]
       }
 
-      response(200, 'successful') do
+      response(200, "successful") do
         produces "application/json"
 
         schema type: :object,
@@ -196,7 +196,7 @@ RSpec.describe 'tasks', type: :request do
                     },
                     title: {
                       type: :string,
-                      example: "reports",
+                      example: "операции",
                       description: "Title of the created task's tag"
                     }
                   },
@@ -223,7 +223,7 @@ RSpec.describe 'tasks', type: :request do
         end
       end
 
-      response(422, 'unprocessable entity') do
+      response(422, "unprocessable entity") do
         produces "application/json"
 
         schema type: :object,
@@ -253,16 +253,16 @@ RSpec.describe 'tasks', type: :request do
     end
   end
 
-  path '/tasks/{id}' do
-    parameter name: 'id',
+  path "/tasks/{id}" do
+    parameter name: "id",
       in: :path,
       type: :string,
       example: 1,
-      description: 'Id of the task',
+      description: "Id of the task",
       required: true
 
-    get('show task') do
-      response(200, 'successful') do
+    get("show task") do
+      response(200, "successful") do
         produces "application/json"
 
         schema type: :object,
@@ -305,7 +305,7 @@ RSpec.describe 'tasks', type: :request do
                     },
                     title: {
                       type: :string,
-                      example: "reports",
+                      example: "операции",
                       description: "Title of the requested task's tag"
                     }
                   },
@@ -326,7 +326,7 @@ RSpec.describe 'tasks', type: :request do
         end
       end
 
-      response(404, 'not found') do
+      response(404, "not found") do
         schema type: :object,
           properties: {
             errors: {
@@ -347,8 +347,8 @@ RSpec.describe 'tasks', type: :request do
       end
     end
 
-    put('update task') do
-      consumes 'application/json'
+    put("update task") do
+      consumes "application/json"
 
       parameter name: :task, in: :body, schema: {
         type: :object,
@@ -378,7 +378,7 @@ RSpec.describe 'tasks', type: :request do
         required: %w[title description scheduled_at status]
       }
 
-      response(200, 'successful') do
+      response(200, "successful") do
         produces "application/json"
 
         schema type: :object,
@@ -421,7 +421,7 @@ RSpec.describe 'tasks', type: :request do
                     },
                     title: {
                       type: :string,
-                      example: "reports",
+                      example: "операции",
                       description: "Title of the updated task's tag"
                     }
                   },
@@ -450,7 +450,7 @@ RSpec.describe 'tasks', type: :request do
         end
       end
 
-      response(404, 'not found') do
+      response(404, "not found") do
         schema type: :object,
           properties: {
             errors: {
@@ -478,7 +478,7 @@ RSpec.describe 'tasks', type: :request do
         end
       end
 
-      response(422, 'unprocessable entity') do
+      response(422, "unprocessable entity") do
         schema type: :object,
           properties: {
             errors: {
@@ -508,8 +508,8 @@ RSpec.describe 'tasks', type: :request do
       end
     end
 
-    delete('delete task') do
-      response(200, 'successful') do
+    delete("delete task") do
+      response(200, "successful") do
         produces "application/json"
 
         schema type: :object,
@@ -552,7 +552,7 @@ RSpec.describe 'tasks', type: :request do
                     },
                     title: {
                       type: :string,
-                      example: "reports",
+                      example: "операции",
                       description: "Title of the deleted task's tag"
                     }
                   },
@@ -573,7 +573,7 @@ RSpec.describe 'tasks', type: :request do
         end
       end
 
-      response(404, 'not found') do
+      response(404, "not found") do
         schema type: :object,
           properties: {
             errors: {
@@ -593,7 +593,7 @@ RSpec.describe 'tasks', type: :request do
         end
       end
 
-      response(422, 'unprocessable entity') do
+      response(422, "unprocessable entity") do
         schema type: :object,
           properties: {
             errors: {
@@ -606,6 +606,145 @@ RSpec.describe 'tasks', type: :request do
 
         let(:id) { existing_task.id }
         let(:existing_task) { create :db_task, status: :created }
+
+        run_test! do |response|
+          data = JSON.parse(response.body)
+
+          expect(data["errors"]).not_to be_nil
+        end
+      end
+    end
+  end
+
+  path "/tasks/{id}/assign_tag" do
+    parameter name: "id",
+      in: :path,
+      type: :string,
+      example: 1,
+      description: "Id of the task",
+      required: true
+
+    post("assign tag to task") do
+      consumes "application/json"
+
+      parameter name: :task, in: :body, schema: {
+        type: :object,
+        properties: {
+          tag: {
+            type: :object,
+            properties: {
+              title: {
+                type: :string,
+                example: "операции",
+                description: "Title of the tag to be assigned to the task"
+              }
+            },
+            required: %i[title]
+          }
+        },
+        required: %i[tag]
+      }
+
+      response(200, "successful") do
+        produces "application/json"
+
+        schema type: :object,
+          properties: {
+            id: {
+              type: :integer,
+              example: 1,
+              description: "Id of the task"
+            },
+            title: {
+              type: :string,
+              example: "Example title",
+              description: "Title of the task"
+            },
+            description: {
+              type: :string,
+              example: "Example description",
+              description: "Description of the task"
+            },
+            scheduled_at: {
+              type: :string,
+              example: "2071-01-01T00:00:00.000Z",
+              description: "Date the task is scheduled to"
+            },
+            status: {
+              type: :string,
+              enum: %w[created in_work paused completed canceled],
+              example: "canceled",
+              description: "Status of the task"
+            },
+            tags: {
+              type: :array,
+              items: {
+                  type: :object,
+                  properties: {
+                    id: {
+                      type: :integer,
+                      example: 1,
+                      description: "Id of the task's tag"
+                    },
+                    title: {
+                      type: :string,
+                      example: "операции",
+                      description: "Title of the task's tag"
+                    }
+                  },
+                  required: %w[id title]
+              }
+            }
+          },
+          required: %w[id title description scheduled_at status tags]
+
+        let(:id) { existing_task.id }
+        let(:task) { { tag: { title: "новый тег" } } }
+        let!(:existing_task) { create :db_task }
+
+        run_test! do |response|
+          data = JSON.parse(response.body)
+
+          expect(data["id"]).to eq(id)
+          expect(data["tags"].first["title"]).to eq("новый тег")
+        end
+      end
+
+      response(404, "not found") do
+        schema type: :object,
+          properties: {
+            errors: {
+              type: :string,
+              example: "task not found",
+              description: "error messages separated by a comma with a whitespace"
+            }
+          },
+          required: %w[errors]
+
+        let(:id) { 67 }
+        let(:task) { { tag: { title: "новый тег" } } }
+
+        run_test! do |response|
+          data = JSON.parse(response.body)
+
+          expect(data["errors"]).not_to be_nil
+        end
+      end
+
+      response(422, "unprocessable entity") do
+        schema type: :object,
+          properties: {
+            errors: {
+              type: :string,
+              example: "tag title can't be empty",
+              description: "error messages separated by a comma with a whitespace"
+            }
+          },
+          required: %w[errors]
+
+        let(:id) { existing_task.id }
+        let(:task) { { tag: { title: "" } } }
+        let!(:existing_task) { create :db_task }
 
         run_test! do |response|
           data = JSON.parse(response.body)

@@ -72,7 +72,7 @@ class TasksController < ApplicationController
     task =
       @_tasks_service.assign_tag(
         task_id: params[:id],
-        tag_title: params[:title]
+        tag_title: assign_tag_strong_params[:tag][:title]
       )
 
     render json: Tasks::TaskViewModel.new(task)
@@ -104,5 +104,9 @@ class TasksController < ApplicationController
 
   def update_task_strong_params
     params.expect(task: %i[title description scheduled_at status])
+  end
+
+  def assign_tag_strong_params
+    params.expect(task: { tag: %i[title] })
   end
 end
