@@ -1,4 +1,6 @@
 class Domain::Tag
+  include Mixins::Validatable
+
   attr_reader :id,
     :title
 
@@ -7,6 +9,6 @@ class Domain::Tag
     title:
   )
     @id = id
-    @title = title
+    @title = title.downcase
   end
 end

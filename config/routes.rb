@@ -8,5 +8,9 @@ Rails.application.routes.draw do
 
   root "tasks#index"
 
-  resources "tasks", only: %i[index show create update destroy]
+  resources "tasks", only: %i[index show create update destroy] do
+    member do
+      post "assign_tag"
+    end
+  end
 end

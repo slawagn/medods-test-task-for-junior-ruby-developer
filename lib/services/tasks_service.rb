@@ -5,13 +5,16 @@ class Services::TasksService
     class InvalidTaskCreation < StandardError; end
     class InvalidTaskUpdate < StandardError; end
     class InvalidTaskDestruction < StandardError; end
+    class InvalidTag < StandardError; end
   end
 
   def initialize(
     tasks_repository:,
+    tags_repository:,
     time_now:
   )
     @_tasks_repository = tasks_repository
+    @_tags_repository = tags_repository
     @_time_now = time_now
   end
 
@@ -47,7 +50,8 @@ class Services::TasksService
         title: title,
         description: description,
         scheduled_at: scheduled_at,
-        status: :created
+        status: :created,
+        tags: []
       )
 
     new_task.validate!(
@@ -75,7 +79,8 @@ class Services::TasksService
         title: title,
         description: description,
         scheduled_at: scheduled_at,
-        status: status
+        status: status,
+        tags: current_task_state.tags
       )
 
     updated_task.validate!(
@@ -99,5 +104,21 @@ class Services::TasksService
     end
 
     @_tasks_repository.destroy(id)
+  end
+
+  def assign_tag(
+    task_id:,
+    tag_title:
+  )
+    tag = Domain::Tag.new(title: tag_title)
+    tag.validate!(
+      Domain::Tag::Validators::GeneralValidator.new
+    )
+    unless tag.errors.empty?
+      raise Errors::InvalidTag, tag.errors.join(", ")
+    end
+
+    @_tasks_repository.assign_tag(task_id, tag.title) or
+      raise Errors::TaskNotFound, "task not found"
   end
 end

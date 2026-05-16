@@ -10,7 +10,7 @@ class TasksRepository
   def by_date_and_status(query)
     db_tasks = DbTask.includes(:db_tags).all
 
-    db_tasks = db_tasks.where("scheduled_at > ?", query.since_date) unless query.since_date.nil?
+    db_tasks = db_tasks.where("scheduled_at >= ?", query.since_date) unless query.since_date.nil?
     db_tasks = db_tasks.where("scheduled_at < ?", query.until_date) unless query.until_date.nil?
     db_tasks = db_tasks.where(status: query.status) unless query.status.nil?
 
@@ -33,6 +33,19 @@ class TasksRepository
       status: task.status
     )
     db_task.save!
+
+    from_db_task(db_task)
+  rescue ActiveRecord::RecordNotFound
+    nil
+  end
+
+  def assign_tag(task_id, tag_title)
+    db_task = DbTask.find(task_id)
+    db_tag = DbTag.find_or_create_by!(title: tag_title)
+
+    unless db_task.db_tags.include?(db_tag)
+      db_task.db_tags << db_tag
+    end
 
     from_db_task(db_task)
   rescue ActiveRecord::RecordNotFound

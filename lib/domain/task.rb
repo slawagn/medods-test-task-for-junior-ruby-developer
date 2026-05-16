@@ -22,7 +22,7 @@ class Domain::Task
     description:,
     scheduled_at:,
     status:,
-    tags: []
+    tags:
   )
     @id = id
     @title = title
