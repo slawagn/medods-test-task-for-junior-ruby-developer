@@ -101,7 +101,7 @@ class TasksRepository
   end
 
   def recurrence_settings_factory(type:, time:, pattern:)
-    conditional_agument =
+    conditional_argument =
       case type
       when "every_nth_day"
         { n: pattern.to_i }
@@ -131,7 +131,7 @@ class TasksRepository
     Domain::Task::RecurrenceSettings::Base.construct(
       type: type,
       time: time,
-      **conditional_agument
+      **conditional_argument
     )
   end
 
