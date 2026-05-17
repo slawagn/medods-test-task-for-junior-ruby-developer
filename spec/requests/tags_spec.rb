@@ -3,6 +3,8 @@ require "swagger_helper"
 RSpec.describe "tags", type: :request do
   path "/tags" do
     get("list tags") do
+      tags "Tagging"
+
       response(200, "successful") do
         produces "application/json"
 
@@ -43,6 +45,8 @@ RSpec.describe "tags", type: :request do
 
   path "/tags/prune_orphans" do
     delete("prune orphaned tags") do
+      tags "Tagging"
+
       response(200, "successful") do
         produces "application/json"
 

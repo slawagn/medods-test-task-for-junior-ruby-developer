@@ -3,6 +3,8 @@ require "swagger_helper"
 RSpec.describe "tasks", type: :request do
   path "/tasks" do
     get("list tasks") do
+      tags "Task management"
+
       parameter name: :since_date,
         in: :query,
         type: :string,
@@ -129,6 +131,8 @@ RSpec.describe "tasks", type: :request do
     end
 
     post("create task") do
+      tags "Task management"
+
       consumes "application/json"
 
       parameter name: :task, in: :body, schema: {
@@ -262,6 +266,8 @@ RSpec.describe "tasks", type: :request do
       required: true
 
     get("show task") do
+      tags "Task management"
+
       response(200, "successful") do
         produces "application/json"
 
@@ -348,6 +354,8 @@ RSpec.describe "tasks", type: :request do
     end
 
     put("update task") do
+      tags "Task management"
+
       consumes "application/json"
 
       parameter name: :task, in: :body, schema: {
@@ -509,6 +517,8 @@ RSpec.describe "tasks", type: :request do
     end
 
     delete("delete task") do
+      tags "Task management"
+
       response(200, "successful") do
         produces "application/json"
 
@@ -625,6 +635,8 @@ RSpec.describe "tasks", type: :request do
       required: true
 
     post("assign tag to task") do
+      tags "Task management"
+
       consumes "application/json"
 
       parameter name: :task, in: :body, schema: {
@@ -781,6 +793,8 @@ RSpec.describe "tasks", type: :request do
       required: true
 
     delete("unassign tag from task") do
+      tags "Task management"
+
       consumes "application/json"
 
       parameter name: :task, in: :body, schema: {

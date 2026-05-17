@@ -7,6 +7,8 @@ paths:
   "/tags":
     get:
       summary: list tags
+      tags:
+      - Tagging
       responses:
         '200':
           description: successful
@@ -36,6 +38,8 @@ paths:
   "/tags/prune_orphans":
     delete:
       summary: prune orphaned tags
+      tags:
+      - Tagging
       responses:
         '200':
           description: successful
@@ -65,6 +69,8 @@ paths:
   "/tasks":
     get:
       summary: list tasks
+      tags:
+      - Task management
       parameters:
       - name: since_date
         in: query
@@ -173,6 +179,8 @@ paths:
                 - errors
     post:
       summary: create task
+      tags:
+      - Task management
       parameters: []
       responses:
         '200':
@@ -274,6 +282,8 @@ paths:
         type: string
     get:
       summary: show task
+      tags:
+      - Task management
       responses:
         '200':
           description: successful
@@ -346,6 +356,8 @@ paths:
                 - errors
     put:
       summary: update task
+      tags:
+      - Task management
       parameters: []
       responses:
         '200':
@@ -465,6 +477,8 @@ paths:
               - status
     delete:
       summary: delete task
+      tags:
+      - Task management
       responses:
         '200':
           description: successful
@@ -555,6 +569,8 @@ paths:
         type: string
     post:
       summary: assign tag to task
+      tags:
+      - Task management
       parameters: []
       responses:
         '200':
@@ -667,6 +683,8 @@ paths:
         type: string
     delete:
       summary: unassign tag from task
+      tags:
+      - Task management
       parameters: []
       responses:
         '200':
