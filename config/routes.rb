@@ -15,9 +15,13 @@ Rails.application.routes.draw do
     end
   end
 
-  resources "tags", only: %i[index] do
-    collection do
-      delete "prune_orphans"
+  resources "tags", only: %i[index]
+
+  namespace "admin" do
+    resources "tags", only: %i[] do
+      collection do
+        delete "prune_orphans"
+      end
     end
   end
 end
