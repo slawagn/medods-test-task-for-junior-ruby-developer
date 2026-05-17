@@ -29,8 +29,10 @@ class TasksRepository
     db_task.assign_attributes(
       title: task.title,
       description: task.description,
-      scheduled_at: task.scheduled_at,
-      status: task.status
+      status: task.status,
+      recurrence_type: task.recurrence_settings.type,
+      recurrence_pattern: pattern_from_recurrence_settings(task.recurrence_settings),
+      scheduled_at: task.recurrence_settings.time
     )
     db_task.save!
 
@@ -83,7 +85,6 @@ class TasksRepository
       id: db_task.id,
       title: db_task.title,
       description: db_task.description,
-      scheduled_at: db_task.scheduled_at,
       status: db_task.status.to_sym,
       tags: db_task.db_tags.map do |db_tag|
         Domain::Tag.new(
@@ -100,44 +101,55 @@ class TasksRepository
   end
 
   def recurrence_settings_factory(type:, time:, pattern:)
-    case type
-    when :every_nth_day
-      Domain::Task::RecurrenceSettings::DailyRecurrenceSettings.new(
-        type: :every_nth_day,
-        time: time,
-        number_of_days: pattern.to_i
-      )
-    when :monthly
-      Domain::Task::RecurrenceSettings::MonthlyRecurrenceSettings.new(
-        type: :monthly,
-        time: time,
-        day_of_month: pattern.to_i
-      )
-    when :on_date
-      date_strings = pattern.split(",")
-      dates = date_strings.map do |ds|
-        Date.new(
-          *ds.split("-").map { |s| s.to_i }
-        )
+    conditional_agument =
+      case type
+      when "every_nth_day"
+        { n: pattern.to_i }
+      when "monthly"
+        { day_of_month: pattern.to_i }
+      when "on_date"
+        date_strings = pattern.split(",")
+        dates = date_strings.map do |ds|
+          Date.new(
+            *ds.split("-").map { |s| s.to_i }
+          )
+        end
+
+        { dates: dates }
+      when "on_odd_or_even_days"
+        {
+          odd_or_even:
+            case pattern
+            when "o"
+              :odd
+            when "e"
+              :even
+            end
+        }
       end
 
-      Domain::Task::RecurrenceSettings::OnDateRecurrenceSettings.new(
-        type: :on_date,
-        time: time,
-        dates: dates
-      )
-    when :on_odd_or_even_days
-      Domain::Task::RecurrenceSettings::OnOddOrEvenDaysRecurrenceSettings.new(
-        type: :on_odd_or_even_days,
-        time: time,
-        odd_or_even:
-          case pattern
-          when "o"
-            :odd
-          when "e"
-            :even
-          end
-      )
-    end
+    Domain::Task::RecurrenceSettings::Base.construct(
+      type: type,
+      time: time,
+      **conditional_agument
+    )
+  end
+
+  def pattern_from_recurrence_settings(settings)
+      case settings.type
+      when :every_nth_day
+        settings.n.to_s
+      when :monthly
+        settings.day_of_month.to_s
+      when :on_date
+        settings.dates.join(",")
+      when :on_odd_or_even_days
+        case settings.odd_or_even
+        when "odd"
+          "o"
+        when "even"
+          "e"
+        end
+      end
   end
 end

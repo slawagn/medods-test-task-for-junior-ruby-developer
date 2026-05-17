@@ -12,7 +12,6 @@ class Domain::Task
   attr_reader :id,
     :title,
     :description,
-    :scheduled_at,
     :status,
     :tags,
     :recurrence_settings
@@ -21,7 +20,6 @@ class Domain::Task
     id: nil,
     title:,
     description:,
-    scheduled_at:,
     status:,
     tags:,
     recurrence_settings:
@@ -29,7 +27,6 @@ class Domain::Task
     @id = id
     @title = title
     @description = description
-    @scheduled_at = scheduled_at
     @status = status
     @tags = tags
     @recurrence_settings = recurrence_settings

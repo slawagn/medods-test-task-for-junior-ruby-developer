@@ -1,8 +1,8 @@
 class Domain::Task::Validators::UpdateValidator
   STATE_TRANSITIONS = {
-    created: %i[in_work canceled],
-    in_work: %i[paused completed canceled],
-    paused: %i[in_work canceled],
+    created: %w[in_work canceled],
+    in_work: %w[paused completed canceled],
+    paused: %w[in_work canceled],
     completed: [],
     canceled: []
   }

@@ -14,4 +14,12 @@ class DbTask < ApplicationRecord
       completed: 3,
       canceled: 4
     }
+
+  enum :recurrence_type,
+    {
+      every_nth_day: 0,
+      monthly: 1,
+      on_date: 2,
+      on_odd_or_even_days: 3
+    }
 end

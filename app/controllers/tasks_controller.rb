@@ -32,9 +32,7 @@ class TasksController < ApplicationController
 
   def create
     task = @_tasks_service.create(
-      title: create_task_strong_params[:title],
-      description: create_task_strong_params[:description],
-      scheduled_at: Time.zone.parse(create_task_strong_params[:scheduled_at])
+      **create_task_strong_params
     )
 
     render json: Tasks::TaskViewModel.new(task)
@@ -45,10 +43,7 @@ class TasksController < ApplicationController
   def update
     task = @_tasks_service.update(
       id: params[:id],
-      title: update_task_strong_params[:title],
-      description: update_task_strong_params[:description],
-      scheduled_at: Time.zone.parse(update_task_strong_params[:scheduled_at]),
-      status: update_task_strong_params[:status].to_sym
+      **update_task_strong_params
     )
 
     render json: Tasks::TaskViewModel.new(task)
@@ -99,11 +94,34 @@ class TasksController < ApplicationController
   private
 
   def create_task_strong_params
-    params.expect(task: %i[title description scheduled_at])
+    params.require(:task).permit(
+        :title,
+        :description,
+        recurrence: [
+          :type,
+          :time,
+          :n,
+          :day_of_month,
+          :odd_or_even,
+          dates: []
+        ]
+    ).transform_keys(&:to_sym)
   end
 
   def update_task_strong_params
-    params.expect(task: %i[title description scheduled_at status])
+    params.require(:task).permit(
+        :title,
+        :description,
+        :status,
+        recurrence: [
+          :type,
+          :time,
+          :n,
+          :day_of_month,
+          :odd_or_even,
+          dates: []
+        ]
+    ).transform_keys(&:to_sym)
   end
 
   def assign_tag_strong_params

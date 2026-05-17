@@ -46,20 +46,18 @@ class Services::TasksService
     end
   end
 
-  def create(
-    title:,
-    description:,
-    scheduled_at:
-  )
+  def create(**params)
     new_task =
       Domain::Task.new(
-        title: title,
-        description: description,
-        scheduled_at: scheduled_at,
+        title: params["title"],
+        description: params["description"],
         status: :created,
-        tags: []
+        tags: [],
+        recurrence_settings:
+          Domain::Task::RecurrenceSettings::Base.construct(
+            **params["recurrence"].transform_keys(&:to_sym)
+          )
       )
-
     new_task.validate!(
       Domain::Task::Validators::CreateValidator.new(@_time_now)
     )
@@ -73,13 +71,9 @@ class Services::TasksService
   end
 
   def update(
-    id:,
-    title:,
-    description:,
-    scheduled_at:,
-    status:
+    **params
   )
-    current_task_state, err = @_tasks_repository.find(id)
+    current_task_state, err = @_tasks_repository.find(params[:id])
     case err
     when :task_not_found
       raise Errors::TaskNotFound, "task not found"
@@ -87,12 +81,15 @@ class Services::TasksService
 
     updated_task =
       Domain::Task.new(
-        id: id,
-        title: title,
-        description: description,
-        scheduled_at: scheduled_at,
-        status: status,
-        tags: current_task_state.tags
+        id: params[:id],
+        title: params["title"],
+        description: params["description"],
+        status: params["status"],
+        tags: current_task_state.tags,
+        recurrence_settings:
+          Domain::Task::RecurrenceSettings::Base.construct(
+            **params["recurrence"].transform_keys(&:to_sym)
+          )
       )
 
     updated_task.validate!(
