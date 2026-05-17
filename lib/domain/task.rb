@@ -14,7 +14,8 @@ class Domain::Task
     :description,
     :scheduled_at,
     :status,
-    :tags
+    :tags,
+    :recurrence_settings
 
   def initialize(
     id: nil,
@@ -22,7 +23,8 @@ class Domain::Task
     description:,
     scheduled_at:,
     status:,
-    tags:
+    tags:,
+    recurrence_settings:
   )
     @id = id
     @title = title
@@ -30,5 +32,6 @@ class Domain::Task
     @scheduled_at = scheduled_at
     @status = status
     @tags = tags
+    @recurrence_settings = recurrence_settings
   end
 end

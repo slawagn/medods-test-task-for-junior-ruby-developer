@@ -4,7 +4,8 @@ class Tasks::TaskViewModel
     :description,
     :scheduled_at,
     :status,
-    :tags
+    :tags,
+    :recurrence_settings
 
   def initialize(task)
     @id = task.id
@@ -13,6 +14,7 @@ class Tasks::TaskViewModel
     @scheduled_at = task.scheduled_at
     @status = task.status
     @tags = task.tags.map { |tag| TagViewModel.new(tag) }
+    @recurrence_settings = RecurrenceSettings.new(task.recurrence_settings)
   end
 
   def as_json
@@ -22,7 +24,8 @@ class Tasks::TaskViewModel
       "description": description,
       "scheduled_at": scheduled_at,
       "status": status,
-      "tags": tags
+      "tags": tags,
+      "recurrence_settings": recurrence_settings
     }
   end
 end

@@ -90,7 +90,54 @@ class TasksRepository
           id: db_tag.id,
           title: db_tag.title
         )
-      end
+      end,
+      recurrence_settings: recurrence_settings_factory(
+        type: db_task.recurrence_type,
+        time: db_task.scheduled_at,
+        pattern: db_task.recurrence_pattern
+      )
     )
+  end
+
+  def recurrence_settings_factory(type:, time:, pattern:)
+    case type
+    when :every_nth_day
+      Domain::Task::RecurrenceSettings::DailyRecurrenceSettings.new(
+        type: :every_nth_day,
+        time: time,
+        number_of_days: pattern.to_i
+      )
+    when :monthly
+      Domain::Task::RecurrenceSettings::MonthlyRecurrenceSettings.new(
+        type: :monthly,
+        time: time,
+        day_of_month: pattern.to_i
+      )
+    when :on_date
+      date_strings = pattern.split(",")
+      dates = date_strings.map do |ds|
+        Date.new(
+          *ds.split("-").map { |s| s.to_i }
+        )
+      end
+
+      Domain::Task::RecurrenceSettings::OnDateRecurrenceSettings.new(
+        type: :on_date,
+        time: time,
+        dates: dates
+      )
+    when :on_odd_or_even_days
+      Domain::Task::RecurrenceSettings::OnOddOrEvenDaysRecurrenceSettings.new(
+        type: :on_odd_or_even_days,
+        time: time,
+        odd_or_even:
+          case pattern
+          when "o"
+            :odd
+          when "e"
+            :even
+          end
+      )
+    end
   end
 end

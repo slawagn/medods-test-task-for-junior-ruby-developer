@@ -10,10 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_15_161600) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_17_082127) do
   create_table "tags", force: :cascade do |t|
-    t.string "title", null: false
     t.datetime "created_at", null: false
+    t.string "title", null: false
     t.datetime "updated_at", null: false
     t.index ["title"], name: "index_tags_on_title", unique: true
   end
@@ -26,11 +26,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_15_161600) do
   end
 
   create_table "tasks", force: :cascade do |t|
-    t.string "title", null: false
-    t.string "description", null: false
-    t.integer "status", null: false
-    t.datetime "scheduled_at", null: false
     t.datetime "created_at", null: false
+    t.string "description", null: false
+    t.string "recurrence_pattern", null: false
+    t.integer "recurrence_type", null: false
+    t.time "scheduled_at", null: false
+    t.integer "status", null: false
+    t.string "title", null: false
     t.datetime "updated_at", null: false
   end
 end
