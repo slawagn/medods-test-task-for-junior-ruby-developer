@@ -47,4 +47,26 @@ class Domain::Task
 
     @errors += recurrence_settings.errors + date_span.errors
   end
+
+  def is_on_day?(date)
+    if date < date_span.since || date >= date_span.upto
+      return false
+    end
+
+    case recurrence_settings.type
+    when :every_nth_day
+      (date - date_span.since).to_i % recurrence_settings.n == 0
+    when :monthly
+      date.day == recurrence_settings.day_of_month
+    when :on_date
+      recurrence_settings.dates.include?(date)
+    when :on_odd_or_even_days
+      case recurrence_settings.odd_or_even
+      when :odd
+        date.day.odd?
+      when :even
+        date.day.even?
+      end
+    end
+  end
 end

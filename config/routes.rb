@@ -17,6 +17,8 @@ Rails.application.routes.draw do
 
   resources "tags", only: %i[index]
 
+  get "/schedule", to: "schedule#index"
+
   namespace "admin" do
     resources "tags", only: %i[] do
       collection do

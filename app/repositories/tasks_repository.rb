@@ -1,4 +1,16 @@
 class TasksRepository
+  def get_schedule_by_date(query)
+    db_tasks = DbTask.all
+    db_tasks = db_tasks.where("spans_since < ?", query.until_date)
+    db_tasks = db_tasks.where("spans_upto > ?", query.since_date)
+
+    Domain::Schedule.new(
+      tasks: db_tasks.map { |db_task| from_db_task(db_task) },
+      since: date_from_string(query.since_date),
+      upto: date_from_string(query.until_date)
+    )
+  end
+
   def find(id)
     db_task = DbTask.find(id)
 
@@ -154,5 +166,9 @@ class TasksRepository
           "e"
         end
       end
+  end
+
+  def date_from_string(s)
+    Date.new(*s.split("-").map(&:to_i))
   end
 end

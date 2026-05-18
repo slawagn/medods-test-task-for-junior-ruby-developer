@@ -28,7 +28,7 @@ class Domain::Task::RecurrenceSettings::Validators::CreateValidator
         end
       end
     when :on_odd_or_even_days
-      if %w[o e].exclude?(settings.odd_or_even)
+      if %w[odd even].exclude?(settings.odd_or_even)
         errs << "invalid odd_or_even"
       end
     end
