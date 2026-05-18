@@ -8,6 +8,6 @@ class Domain::Task::RecurrenceSettings::DailyRecurrenceSettings < Domain::Task::
   )
     super(type: type, time: time)
 
-    @n = number_of_days
+    @n = number_of_days.to_i
   end
 end

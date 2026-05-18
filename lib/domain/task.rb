@@ -14,6 +14,7 @@ class Domain::Task
     :description,
     :status,
     :tags,
+    :date_span,
     :recurrence_settings
 
   def initialize(
@@ -22,6 +23,7 @@ class Domain::Task
     description:,
     status:,
     tags:,
+    date_span:,
     recurrence_settings:
   )
     @id = id
@@ -29,6 +31,20 @@ class Domain::Task
     @description = description
     @status = status
     @tags = tags
+    @date_span = date_span
     @recurrence_settings = recurrence_settings
+  end
+
+  def validate!(
+    *task_validators,
+    recurrence_settings_validators:,
+    date_span_validators:
+  )
+    super(*task_validators)
+
+    recurrence_settings.validate!(*recurrence_settings_validators)
+    date_span.validate!(*date_span_validators)
+
+    @errors += recurrence_settings.errors + date_span.errors
   end
 end

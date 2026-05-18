@@ -4,6 +4,7 @@ class Tasks::TaskViewModel
     :description,
     :status,
     :tags,
+    :date_span,
     :recurrence_settings
 
   def initialize(task)
@@ -12,6 +13,7 @@ class Tasks::TaskViewModel
     @description = task.description
     @status = task.status
     @tags = task.tags.map { |tag| TagViewModel.new(tag) }
+    @date_span = DateSpan.new(task.date_span)
     @recurrence_settings = RecurrenceSettings.new(task.recurrence_settings)
   end
 
@@ -22,6 +24,7 @@ class Tasks::TaskViewModel
       "description": description,
       "status": status,
       "tags": tags,
+      "date_span": date_span,
       "recurrence_settings": recurrence_settings
     }
   end

@@ -97,6 +97,10 @@ class TasksController < ApplicationController
     params.require(:task).permit(
         :title,
         :description,
+        date_span: [
+          :since,
+          :upto
+        ],
         recurrence: [
           :type,
           :time,
@@ -109,18 +113,19 @@ class TasksController < ApplicationController
   end
 
   def update_task_strong_params
-    params.require(:task).permit(
+    params.expect(
+      task: [
         :title,
         :description,
         :status,
+        date_span: [
+          :since,
+          :upto
+        ],
         recurrence: [
-          :type,
-          :time,
-          :n,
-          :day_of_month,
-          :odd_or_even,
-          dates: []
+          :time
         ]
+      ]
     ).transform_keys(&:to_sym)
   end
 

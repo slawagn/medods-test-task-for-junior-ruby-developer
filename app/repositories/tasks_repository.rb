@@ -32,7 +32,9 @@ class TasksRepository
       status: task.status,
       recurrence_type: task.recurrence_settings.type,
       recurrence_pattern: pattern_from_recurrence_settings(task.recurrence_settings),
-      scheduled_at: task.recurrence_settings.time
+      scheduled_at: task.recurrence_settings.time,
+      spans_since: task.date_span.since,
+      spans_upto: task.date_span.upto
     )
     db_task.save!
 
@@ -92,6 +94,11 @@ class TasksRepository
           title: db_tag.title
         )
       end,
+      date_span:
+        Domain::Task::DateSpan.new(
+          since: db_task.spans_since,
+          upto: db_task.spans_upto
+        ),
       recurrence_settings: recurrence_settings_factory(
         type: db_task.recurrence_type,
         time: db_task.scheduled_at,
@@ -109,11 +116,7 @@ class TasksRepository
         { day_of_month: pattern.to_i }
       when "on_date"
         date_strings = pattern.split(",")
-        dates = date_strings.map do |ds|
-          Date.new(
-            *ds.split("-").map { |s| s.to_i }
-          )
-        end
+        dates = date_strings
 
         { dates: dates }
       when "on_odd_or_even_days"

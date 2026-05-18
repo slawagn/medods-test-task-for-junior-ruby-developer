@@ -1,4 +1,6 @@
 class Domain::Task::RecurrenceSettings::Base
+  include Mixins::Validatable
+
   def self.construct(
     type:,
     time:,
@@ -21,7 +23,10 @@ class Domain::Task::RecurrenceSettings::Base
       Domain::Task::RecurrenceSettings::OnDateRecurrenceSettings.new(
         type: :on_date,
         time: time,
-        dates: conditional_params[:dates]
+        dates:
+          conditional_params[:dates].map do |str|
+            Date.new(*str.split("-").map(&:to_i))
+          end
       )
     when "on_odd_or_even_days"
       Domain::Task::RecurrenceSettings::OnOddOrEvenDaysRecurrenceSettings.new(
@@ -32,8 +37,8 @@ class Domain::Task::RecurrenceSettings::Base
     end
   end
 
-  attr_reader :type,
-    :time
+  attr_reader :type
+  attr_accessor :time
 
   def initialize(
     type:,
