@@ -109,7 +109,7 @@ class TasksController < ApplicationController
           :odd_or_even,
           dates: []
         ]
-    ).transform_keys(&:to_sym)
+    )
   end
 
   def update_task_strong_params
@@ -126,7 +126,7 @@ class TasksController < ApplicationController
           :time
         ]
       ]
-    ).transform_keys(&:to_sym)
+    )
   end
 
   def assign_tag_strong_params
