@@ -12,7 +12,7 @@ class Domain::Task::RecurrenceSettings::Validators::CreateValidator
         errs << "invalid number of days between task repeats"
       end
     when :monthly
-      if settings.day_of_month.nil? || settings.day_of_month < 1 || settings.day_of_month > 28
+      if settings.day_of_month.nil? || settings.day_of_month < 1 || settings.day_of_month > 31
         errs << "invalid day of month for monthly task"
       end
     when :on_date
