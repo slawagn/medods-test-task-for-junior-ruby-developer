@@ -32,7 +32,7 @@ class Domain::Task::RecurrenceSettings::Base
       Domain::Task::RecurrenceSettings::OnOddOrEvenDaysRecurrenceSettings.new(
         type: :on_odd_or_even_days,
         time: time,
-        odd_or_even: conditional_params[:odd_or_even]
+        odd_or_even: conditional_params[:odd_or_even].to_sym
       )
     end
   end

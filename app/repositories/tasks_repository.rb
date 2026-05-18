@@ -1,11 +1,20 @@
 class TasksRepository
   def get_schedule_by_date(query)
-    db_tasks = DbTask.all
-    db_tasks = db_tasks.where("spans_since < ?", query.until_date)
-    db_tasks = db_tasks.where("spans_upto > ?", query.since_date)
+    db_tasks =
+      DbTask
+        .includes(:db_task_instances)
+        .includes(:db_tags)
+        .where("spans_since < ?", query.until_date)
+        .where("spans_upto > ?", query.since_date)
 
     Domain::Schedule.new(
-      tasks: db_tasks.map { |db_task| from_db_task(db_task) },
+      tasks:
+        db_tasks.map { |db_task| from_db_task(db_task) },
+      persisted_instances:
+        db_tasks
+          .map(&:db_task_instances)
+          .flatten
+          .map { |instance| from_db_instance(instance) },
       since: date_from_string(query.since_date),
       upto: date_from_string(query.until_date)
     )
@@ -41,7 +50,6 @@ class TasksRepository
     db_task.assign_attributes(
       title: task.title,
       description: task.description,
-      status: task.status,
       recurrence_type: task.recurrence_settings.type,
       recurrence_pattern: pattern_from_recurrence_settings(task.recurrence_settings),
       scheduled_at: task.recurrence_settings.time,
@@ -99,7 +107,6 @@ class TasksRepository
       id: db_task.id,
       title: db_task.title,
       description: db_task.description,
-      status: db_task.status.to_sym,
       tags: db_task.db_tags.map do |db_tag|
         Domain::Tag.new(
           id: db_tag.id,
@@ -116,6 +123,14 @@ class TasksRepository
         time: db_task.scheduled_at,
         pattern: db_task.recurrence_pattern
       )
+    )
+  end
+
+  def from_db_instance(db_instance)
+    Domain::Schedule::TaskInstance.new(
+      task_id: db_instance.db_task_id,
+      date: db_instance.date,
+      status: db_instance.status
     )
   end
 
@@ -160,9 +175,9 @@ class TasksRepository
         settings.dates.join(",")
       when :on_odd_or_even_days
         case settings.odd_or_even
-        when "odd"
+        when :odd
           "o"
-        when "even"
+        when :even
           "e"
         end
       end

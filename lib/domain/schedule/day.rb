@@ -1,12 +1,12 @@
 class Domain::Schedule::Day
   attr_reader :date,
-    :tasks
+    :task_instances
 
   def initialize(
     date:,
-    tasks:
+    task_instances:
   )
     @date = date
-    @tasks = tasks
+    @task_instances = task_instances
   end
 end

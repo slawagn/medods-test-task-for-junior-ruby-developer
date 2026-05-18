@@ -1,14 +1,6 @@
 class Domain::Task
   include Mixins::Validatable
 
-  VALID_STATUSES = [
-    :created,
-    :in_work,
-    :paused,
-    :completed,
-    :canceled
-  ]
-
   attr_reader :id,
     :title,
     :description,
@@ -21,7 +13,6 @@ class Domain::Task
     id: nil,
     title:,
     description:,
-    status:,
     tags:,
     date_span:,
     recurrence_settings:
@@ -29,7 +20,6 @@ class Domain::Task
     @id = id
     @title = title
     @description = description
-    @status = status
     @tags = tags
     @date_span = date_span
     @recurrence_settings = recurrence_settings

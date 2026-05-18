@@ -6,14 +6,8 @@ class DbTask < ApplicationRecord
     foreign_key: :task_id,
     association_foreign_key: :tag_id
 
-  enum :status,
-    {
-      created: 0,
-      in_work: 1,
-      paused: 2,
-      completed: 3,
-      canceled: 4
-    }
+  has_many :db_task_instances,
+    dependent: :restrict_with_exception
 
   enum :recurrence_type,
     {

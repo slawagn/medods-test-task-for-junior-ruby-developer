@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_17_145658) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_18_173505) do
   create_table "tags", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "title", null: false
@@ -25,6 +25,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_17_145658) do
     t.index ["task_id", "tag_id"], name: "index_tags_tasks_on_task_id_and_tag_id"
   end
 
+  create_table "task_instances", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.date "date", null: false
+    t.integer "db_task_id", null: false
+    t.integer "status", null: false
+    t.datetime "updated_at", null: false
+    t.index ["date"], name: "index_task_instances_on_date"
+    t.index ["db_task_id"], name: "index_task_instances_on_db_task_id"
+  end
+
   create_table "tasks", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "description", null: false
@@ -33,7 +43,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_17_145658) do
     t.time "scheduled_at", null: false
     t.date "spans_since", null: false
     t.date "spans_upto", null: false
-    t.integer "status", null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false
   end

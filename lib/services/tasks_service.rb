@@ -62,7 +62,6 @@ class Services::TasksService
       Domain::Task.new(
         title: params["title"],
         description: params["description"],
-        status: :created,
         tags: [],
         date_span: date_span,
         recurrence_settings: recurrence_settings
@@ -106,7 +105,6 @@ class Services::TasksService
         id: params[:id],
         title: params["title"],
         description: params["description"],
-        status: params["status"],
         tags: current_task_state.tags,
         date_span: date_span,
         recurrence_settings: recurrence_settings
@@ -138,7 +136,9 @@ class Services::TasksService
     end
 
     task.validate!(
-      Domain::Task::Validators::DestroyValidator.new
+      Domain::Task::Validators::DestroyValidator.new,
+      recurrence_settings_validators: [],
+      date_span_validators: []
     )
     unless task.errors.empty?
       raise Errors::InvalidTaskDestruction, task.errors.join(", ")

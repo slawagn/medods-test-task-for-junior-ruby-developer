@@ -12,10 +12,7 @@ class ScheduleController < ApplicationController
       until_date: params[:until_date]
     )
 
-    render json: Schedule::ScheduleViewModel.new(
-      tasks: schedule.tasks.map { |task| Schedule::TaskViewModel.new(task) },
-      days: schedule.days.map { |day| Schedule::DayViewModel.new(day) }
-    )
+    render json: Schedule::ScheduleViewModel.new(schedule)
   rescue Services::ScheduleService::Errors::InvalidScheduleQuery => e
     render json: { errors: e }, status: :unprocessable_entity
   end
