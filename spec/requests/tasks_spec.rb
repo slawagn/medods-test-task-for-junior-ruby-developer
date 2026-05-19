@@ -1478,4 +1478,139 @@ RSpec.describe "tasks", type: :request do
       end
     end
   end
+
+  path "/tasks/{id}/instances/{date}" do
+    parameter name: "id",
+      in: :path,
+      type: :string,
+      example: 1,
+      description: "Id of the task",
+      required: true
+    parameter name: "date",
+      in: :path,
+      type: :string,
+      example: "2070-01-01",
+      description: "Date of the task instance",
+      required: true
+
+    put("edit specifics of task on a particular date") do
+      tags "Task management"
+
+      consumes "application/json"
+
+      parameter name: :task, in: :body, schema: {
+        type: :object,
+        properties: {
+          status: {
+            type: :string,
+            enum: %w[created in_work paused completed canceled],
+            description: "Status of the task on the particular date",
+            example: "canceled"
+          }
+        },
+        required: %w[status]
+      }
+
+      response(200, "successful") do
+        produces "application/json"
+
+        schema type: :object,
+          properties: {
+            task_id: {
+              type: :integer,
+              description: "Id of the task",
+              example: 1
+            },
+            date: {
+              type: :string,
+              description: "Date of task instance",
+              example: "2070-01-01"
+            },
+            status: {
+              type: :string,
+              enum: %w[created in_work paused completed canceled],
+              description: "New status of the task on the particular date",
+              example: "canceled"
+            }
+          },
+          required: %w[task_id date status]
+
+          let(:id) { existing_task.id }
+          let(:date) { existing_task.spans_since }
+          let(:task) do
+            { status: :canceled }
+          end
+
+          let(:existing_task) do
+            create :db_task,
+              :recurs_every_nth_day,
+              scheduled_at: "12:00",
+              spans_since: "2070-01-01",
+              spans_upto: "2070-02-01"
+          end
+
+        run_test! do |response|
+          data = JSON.parse(response.body)
+
+          expect(data["status"]).to eq("canceled")
+        end
+      end
+
+      response(404, "not found") do
+        schema type: :object,
+          properties: {
+            errors: {
+              type: :string,
+              example: "task not found",
+              description: "error messages separated by a comma with a whitespace"
+            }
+          },
+          required: %w[errors]
+
+          let(:id) { 67 }
+          let(:date) { "2070-01-01" }
+          let(:task) do
+            { status: :canceled }
+          end
+
+          run_test! do |response|
+            data = JSON.parse(response.body)
+
+            expect(data["errors"]).not_to be_nil
+          end
+      end
+
+      response(422, "unprocessable entity") do
+        schema type: :object,
+          properties: {
+            errors: {
+              type: :string,
+              example: "no instance on requested date",
+              description: "error messages separated by a comma with a whitespace"
+            }
+          },
+          required: %w[errors]
+
+        let(:id) { existing_task.id }
+        let(:date) { "2070-01-02" }
+        let(:task) do
+          { status: :canceled }
+        end
+        let(:existing_task) do
+          create :db_task,
+            :recurs_monthly,
+            day_of_month: 1,
+            scheduled_at: "12:00",
+            spans_since: "2070-01-01",
+            spans_upto: "2070-02-01"
+        end
+
+        run_test! do |response|
+          data = JSON.parse(response.body)
+
+          expect(data["errors"]).not_to be_nil
+        end
+      end
+    end
+  end
 end
