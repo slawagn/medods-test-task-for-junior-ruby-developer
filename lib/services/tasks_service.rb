@@ -144,7 +144,11 @@ class Services::TasksService
       raise Errors::InvalidTaskDestruction, task.errors.join(", ")
     end
 
-    task, _ = @_tasks_repository.destroy(id)
+    task, err = @_tasks_repository.destroy(id)
+    case err
+    when :cant_delete_task_with_existing_instances
+      raise Errors::InvalidTaskDestruction, "task has recorded instances"
+    end
 
     task
   end

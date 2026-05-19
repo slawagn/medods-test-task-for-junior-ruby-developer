@@ -48,7 +48,7 @@ class Domain::Schedule
       .to_h do |date|
         tasks_at_date = @_tasks.filter { |task| task.is_on_day?(date) }
         h = tasks_at_date.to_h do |task|
-          [ task.id, TaskInstance.new(task_id: task.id, date: date, status: TaskInstance::DEFAULT_STATUS) ]
+          [ task.id, TaskInstance.construct_default(task_id: task.id, date: date) ]
         end
 
         [ date, h ]

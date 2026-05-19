@@ -9,6 +9,10 @@ class Services::TasksService::Queries::ByDateAndStatus::Validators::DatesValidat
       errs << "invalid until_date"
     end
 
+    if query.since_date && query.until_date && query.since_date >= query.until_date
+      errs << "can't query by reversed interval"
+    end
+
     errs
   end
 end
