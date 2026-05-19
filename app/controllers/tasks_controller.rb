@@ -117,7 +117,6 @@ class TasksController < ApplicationController
       task: [
         :title,
         :description,
-        :status,
         date_span: [
           :since,
           :upto

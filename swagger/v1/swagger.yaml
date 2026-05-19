@@ -86,20 +86,6 @@ paths:
         required: false
         schema:
           type: string
-      - name: status
-        in: query
-        enum:
-        - created
-        - in_work
-        - paused
-        - completed
-        - canceled
-        example: created
-        description: "Status to filter by:\n * `created` \n * `in_work` \n * `paused`
-          \n * `completed` \n * `canceled` \n "
-        required: false
-        schema:
-          type: string
       responses:
         '200':
           description: successful
@@ -125,20 +111,6 @@ paths:
                           type: string
                           example: Example description
                           description: Description of a task
-                        scheduled_at:
-                          type: string
-                          example: '2070-01-01T00:00:00.000Z'
-                          description: Date a task is scheduled to
-                        status:
-                          type: string
-                          enum:
-                          - created
-                          - in_work
-                          - paused
-                          - completed
-                          - canceled
-                          example: in_work
-                          description: Status of a task
                         tags:
                           type: array
                           items:
@@ -155,13 +127,71 @@ paths:
                             required:
                             - id
                             - title
+                        date_span:
+                          type: object
+                          properties:
+                            since:
+                              type: string
+                              example: '2070-01-01'
+                              description: Date since which the task is relevant (inclusive)
+                            upto:
+                              type: string
+                              example: '2070-01-01'
+                              description: Date upto which the task is relevant (exclusive)
+                          required:
+                          - since
+                          - upto
+                        recurrence_settings:
+                          type: object
+                          properties:
+                            type:
+                              type: string
+                              enum:
+                              - every_nth_day
+                              - monthly
+                              - on_date
+                              - on_odd_or_even_days
+                              example: every_nth_day
+                              description: Type of recurrence
+                            time:
+                              type: string
+                              example: '12:00'
+                              description: Time (hh:mm) at which the task is scheduled
+                            "n":
+                              type: integer
+                              example: 1
+                              description: 'Number of days in recurrence cycle (present
+                                if type: ''every_nth_day'')'
+                            day_of_month:
+                              type: integer
+                              example: 1
+                              description: 'Day of month at which the task occurs
+                                (1 to 31, inclusive) (present if type: ''monthly'')'
+                            dates:
+                              type: array
+                              items:
+                                type: string
+                                example: '2070-01-01'
+                                description: 'Date at which the task occurs (present
+                                  if type: ''on_date'')'
+                            odd_or_even:
+                              type: string
+                              enum:
+                              - odd
+                              - even
+                              example: odd
+                              description: 'Specifies if task occurs on ''odd'' or
+                                ''even'' days (present if type: ''on_odd_or_even_days'')'
+                          required:
+                          - type
+                          - time
                       required:
                       - id
                       - title
                       - description
-                      - scheduled_at
-                      - status
                       - tags
+                      - date_span
+                      - recurrence_settings
                 required:
                 - tasks
         '422':
@@ -173,7 +203,7 @@ paths:
                 properties:
                   errors:
                     type: string
-                    example: invalid since_date, invalid status
+                    example: invalid since_date
                     description: error messages separated by a comma with a whitespace
                 required:
                 - errors
@@ -202,16 +232,6 @@ paths:
                     type: string
                     example: Example description
                     description: Description of the created task
-                  scheduled_at:
-                    type: string
-                    example: '2070-01-01T00:00:00.000Z'
-                    description: Date the created task is scheduled to
-                  status:
-                    type: string
-                    enum:
-                    - created
-                    example: created
-                    description: Status of the created task
                   tags:
                     type: array
                     items:
@@ -229,13 +249,71 @@ paths:
                       - id
                       - title
                     example: []
+                  date_span:
+                    type: object
+                    properties:
+                      since:
+                        type: string
+                        example: '2070-01-01'
+                        description: Date since which the task is relevant (inclusive)
+                      upto:
+                        type: string
+                        example: '2070-01-01'
+                        description: Date upto which the task is relevant (exclusive)
+                    required:
+                    - since
+                    - upto
+                  recurrence_settings:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                        - every_nth_day
+                        - monthly
+                        - on_date
+                        - on_odd_or_even_days
+                        example: every_nth_day
+                        description: Type of recurrence
+                      time:
+                        type: string
+                        example: '12:00'
+                        description: Time (hh:mm) at which the task is scheduled
+                      "n":
+                        type: integer
+                        example: 1
+                        description: 'Number of days in recurrence cycle (present
+                          if type: ''every_nth_day'')'
+                      day_of_month:
+                        type: integer
+                        example: 1
+                        description: 'Day of month at which the task occurs (1 to
+                          31, inclusive) (present if type: ''monthly'')'
+                      dates:
+                        type: array
+                        items:
+                          type: string
+                          example: '2070-01-01'
+                          description: 'Date at which the task occurs (present if
+                            type: ''on_date'')'
+                      odd_or_even:
+                        type: string
+                        enum:
+                        - odd
+                        - even
+                        example: odd
+                        description: 'Specifies if task occurs on ''odd'' or ''even''
+                          days (present if type: ''on_odd_or_even_days'')'
+                    required:
+                    - type
+                    - time
                 required:
                 - id
                 - title
                 - description
-                - scheduled_at
-                - status
                 - tags
+                - date_span
+                - recurrence_settings
         '422':
           description: unprocessable entity
           content:
@@ -263,14 +341,70 @@ paths:
                   type: string
                   description: Description of the task to be created
                   example: Example description
-                scheduled_at:
-                  type: string
-                  description: Scheduled date of the task to be created
-                  example: '2070-01-01'
+                date_span:
+                  type: object
+                  properties:
+                    since:
+                      type: string
+                      example: '2070-01-01'
+                      description: Date since which the task should be relevant (inclusive)
+                    upto:
+                      type: string
+                      example: '2070-02-01'
+                      description: Date upto which the task should be relevant (exclusive)
+                  required:
+                  - since
+                  - upto
+                  description: 'Ignored and overwritten by system if recurrence.type:
+                    ''on_date'''
+                recurrence:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                      - every_nth_day
+                      - monthly
+                      - on_date
+                      - on_odd_or_even_days
+                      example: every_nth_day
+                      description: Type of recurrence
+                    time:
+                      type: string
+                      example: '12:00'
+                      description: Time (hh:mm) at which the task should be scheduled
+                    "n":
+                      type: integer
+                      example: 1
+                      description: 'Number of days in recurrence cycle (required if
+                        type: ''every_nth_day'')'
+                    day_of_month:
+                      type: integer
+                      example: 1
+                      description: 'Day of month at which the task occurs (1 to 31,
+                        inclusive) (required if type: ''monthly'')'
+                    dates:
+                      type: array
+                      items:
+                        type: string
+                        example: '2070-01-01'
+                        description: Date at which the task occurs
+                      description: 'Required if type: ''on_date'''
+                    odd_or_even:
+                      type: string
+                      enum:
+                      - odd
+                      - even
+                      example: odd
+                      description: 'Specifies if task occurs on ''odd'' or ''even''
+                        days (required if type: ''on_odd_or_even_days'')'
+                  required:
+                  - type
+                  - time
               required:
               - title
               - description
-              - scheduled_at
+              - recurrence
   "/tasks/{id}":
     parameters:
     - name: id
@@ -304,20 +438,6 @@ paths:
                     type: string
                     example: Example description
                     description: Description of the requested task
-                  scheduled_at:
-                    type: string
-                    example: '2070-01-01T00:00:00.000Z'
-                    description: Date the requested task is scheduled to
-                  status:
-                    type: string
-                    enum:
-                    - created
-                    - in_work
-                    - paused
-                    - completed
-                    - canceled
-                    example: in_work
-                    description: Status of the requested task
                   tags:
                     type: array
                     items:
@@ -334,13 +454,71 @@ paths:
                       required:
                       - id
                       - title
+                  date_span:
+                    type: object
+                    properties:
+                      since:
+                        type: string
+                        example: '2070-01-01'
+                        description: Date since which the task is relevant (inclusive)
+                      upto:
+                        type: string
+                        example: '2070-02-01'
+                        description: Date upto which the task is relevant (exclusive)
+                    required:
+                    - since
+                    - upto
+                  recurrence_settings:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                        - every_nth_day
+                        - monthly
+                        - on_date
+                        - on_odd_or_even_days
+                        example: every_nth_day
+                        description: Type of recurrence
+                      time:
+                        type: string
+                        example: '12:00'
+                        description: Time (hh:mm) at which the task is scheduled
+                      "n":
+                        type: integer
+                        example: 1
+                        description: 'Number of days in recurrence cycle (present
+                          if type: ''every_nth_day'')'
+                      day_of_month:
+                        type: integer
+                        example: 1
+                        description: 'Day of month at which the task occurs (1 to
+                          31, inclusive) (present if type: ''monthly'')'
+                      dates:
+                        type: array
+                        items:
+                          type: string
+                          example: '2070-01-01'
+                          description: 'Date at which the task occurs (present if
+                            type: ''on_date'')'
+                      odd_or_even:
+                        type: string
+                        enum:
+                        - odd
+                        - even
+                        example: odd
+                        description: 'Specifies if task occurs on ''odd'' or ''even''
+                          days (present if type: ''on_odd_or_even_days'')'
+                    required:
+                    - type
+                    - time
                 required:
                 - id
                 - title
                 - description
-                - scheduled_at
-                - status
                 - tags
+                - date_span
+                - recurrence_settings
         '404':
           description: not found
           content:
@@ -379,20 +557,6 @@ paths:
                     type: string
                     example: Updated description
                     description: Description of the updated task
-                  scheduled_at:
-                    type: string
-                    example: '2071-01-01T00:00:00.000Z'
-                    description: Date the updated task is scheduled to
-                  status:
-                    type: string
-                    enum:
-                    - created
-                    - in_work
-                    - paused
-                    - completed
-                    - canceled
-                    example: in_work
-                    description: Status of the updated task
                   tags:
                     type: array
                     items:
@@ -409,13 +573,73 @@ paths:
                       required:
                       - id
                       - title
+                    example: []
+                  date_span:
+                    type: object
+                    properties:
+                      since:
+                        type: string
+                        example: '2070-01-01'
+                        description: Date since which the task is relevant (inclusive)
+                      upto:
+                        type: string
+                        example: '2070-01-01'
+                        description: Date upto which the task is relevant (exclusive)
+                    required:
+                    - since
+                    - upto
+                    description: Can only be extended
+                  recurrence_settings:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                        - every_nth_day
+                        - monthly
+                        - on_date
+                        - on_odd_or_even_days
+                        example: every_nth_day
+                        description: Type of recurrence
+                      time:
+                        type: string
+                        example: '12:00'
+                        description: Time (hh:mm) at which the task is scheduled
+                      "n":
+                        type: integer
+                        example: 1
+                        description: 'Number of days in recurrence cycle (present
+                          if type: ''every_nth_day'')'
+                      day_of_month:
+                        type: integer
+                        example: 1
+                        description: 'Day of month at which the task occurs (1 to
+                          31, inclusive) (present if type: ''monthly'')'
+                      dates:
+                        type: array
+                        items:
+                          type: string
+                          example: '2070-01-01'
+                          description: 'Date at which the task occurs (present if
+                            type: ''on_date'')'
+                      odd_or_even:
+                        type: string
+                        enum:
+                        - odd
+                        - even
+                        example: odd
+                        description: 'Specifies if task occurs on ''odd'' or ''even''
+                          days (present if type: ''on_odd_or_even_days'')'
+                    required:
+                    - type
+                    - time
                 required:
                 - id
                 - title
                 - description
-                - scheduled_at
-                - status
                 - tags
+                - date_span
+                - recurrence_settings
         '404':
           description: not found
           content:
@@ -456,25 +680,35 @@ paths:
                   type: string
                   description: New description of the task to be updated
                   example: Updated description
-                scheduled_at:
-                  type: string
-                  description: New scheduled date of the task to be updated
-                  example: '2071-01-01'
-                status:
-                  type: string
-                  description: New status of the task to be updated
-                  enum:
-                  - created
-                  - in_work
-                  - paused
-                  - completed
-                  - canceled
-                  example: in_work
+                date_span:
+                  type: object
+                  properties:
+                    since:
+                      type: string
+                      example: '2070-01-01'
+                      description: Date since which the task is relevant (inclusive)
+                    upto:
+                      type: string
+                      example: '2070-02-01'
+                      description: Date upto which the task is relevant (exclusive)
+                  required:
+                  - since
+                  - upto
+                recurrence:
+                  type: object
+                  properties:
+                    time:
+                      type: string
+                      example: '12:00'
+                      description: Time (hh:mm) at which the task is scheduled
+                  required:
+                  - type
+                  - time
               required:
               - title
               - description
-              - scheduled_at
-              - status
+              - date_span
+              - recurrence
     delete:
       summary: delete task
       tags:
@@ -499,16 +733,6 @@ paths:
                     type: string
                     example: Example description
                     description: Description of the deleted task
-                  scheduled_at:
-                    type: string
-                    example: '2071-01-01T00:00:00.000Z'
-                    description: Date the deleted task was scheduled to
-                  status:
-                    type: string
-                    enum:
-                    - canceled
-                    example: canceled
-                    description: Last status of the deleted task
                   tags:
                     type: array
                     items:
@@ -525,13 +749,71 @@ paths:
                       required:
                       - id
                       - title
+                  date_span:
+                    type: object
+                    properties:
+                      since:
+                        type: string
+                        example: '2070-01-01'
+                        description: Date since which the task was relevant (inclusive)
+                      upto:
+                        type: string
+                        example: '2070-02-01'
+                        description: Date upto which the task was relevant (exclusive)
+                    required:
+                    - since
+                    - upto
+                  recurrence_settings:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                        - every_nth_day
+                        - monthly
+                        - on_date
+                        - on_odd_or_even_days
+                        example: every_nth_day
+                        description: Type of recurrence
+                      time:
+                        type: string
+                        example: '12:00'
+                        description: Time (hh:mm) at which the task was scheduled
+                      "n":
+                        type: integer
+                        example: 1
+                        description: 'Number of days in recurrence cycle (present
+                          if type: ''every_nth_day'')'
+                      day_of_month:
+                        type: integer
+                        example: 1
+                        description: 'Day of month at which the task used to occur
+                          (1 to 31, inclusive) (present if type: ''monthly'')'
+                      dates:
+                        type: array
+                        items:
+                          type: string
+                          example: '2070-01-01'
+                          description: 'Date at which the task used to occur (present
+                            if type: ''on_date'')'
+                      odd_or_even:
+                        type: string
+                        enum:
+                        - odd
+                        - even
+                        example: odd
+                        description: 'Specifies if task used to occur on ''odd'' or
+                          ''even'' days (present if type: ''on_odd_or_even_days'')'
+                    required:
+                    - type
+                    - time
                 required:
                 - id
                 - title
                 - description
-                - scheduled_at
-                - status
                 - tags
+                - date_span
+                - recurrence_settings
         '404':
           description: not found
           content:
@@ -554,7 +836,7 @@ paths:
                 properties:
                   errors:
                     type: string
-                    example: can't delete a task with status other than 'canceled'
+                    example: task has recorded instances
                     description: error messages separated by a comma with a whitespace
                 required:
                 - errors
@@ -592,20 +874,6 @@ paths:
                     type: string
                     example: Example description
                     description: Description of the task
-                  scheduled_at:
-                    type: string
-                    example: '2071-01-01T00:00:00.000Z'
-                    description: Date the task is scheduled to
-                  status:
-                    type: string
-                    enum:
-                    - created
-                    - in_work
-                    - paused
-                    - completed
-                    - canceled
-                    example: canceled
-                    description: Status of the task
                   tags:
                     type: array
                     items:
@@ -622,13 +890,71 @@ paths:
                       required:
                       - id
                       - title
+                  date_span:
+                    type: object
+                    properties:
+                      since:
+                        type: string
+                        example: '2070-01-01'
+                        description: Date since which the task is relevant (inclusive)
+                      upto:
+                        type: string
+                        example: '2070-02-01'
+                        description: Date upto which the task is relevant (exclusive)
+                    required:
+                    - since
+                    - upto
+                  recurrence_settings:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                        - every_nth_day
+                        - monthly
+                        - on_date
+                        - on_odd_or_even_days
+                        example: every_nth_day
+                        description: Type of recurrence
+                      time:
+                        type: string
+                        example: '12:00'
+                        description: Time (hh:mm) at which the task is scheduled
+                      "n":
+                        type: integer
+                        example: 1
+                        description: 'Number of days in recurrence cycle (present
+                          if type: ''every_nth_day'')'
+                      day_of_month:
+                        type: integer
+                        example: 1
+                        description: 'Day of month at which the task occurs (1 to
+                          31, inclusive) (present if type: ''monthly'')'
+                      dates:
+                        type: array
+                        items:
+                          type: string
+                          example: '2070-01-01'
+                          description: 'Date at which the task occurs (present if
+                            type: ''on_date'')'
+                      odd_or_even:
+                        type: string
+                        enum:
+                        - odd
+                        - even
+                        example: odd
+                        description: 'Specifies if task occurs on ''odd'' or ''even''
+                          days (present if type: ''on_odd_or_even_days'')'
+                    required:
+                    - type
+                    - time
                 required:
                 - id
                 - title
                 - description
-                - scheduled_at
-                - status
                 - tags
+                - date_span
+                - recurrence_settings
         '404':
           description: not found
           content:
@@ -706,20 +1032,6 @@ paths:
                     type: string
                     example: Example description
                     description: Description of the task
-                  scheduled_at:
-                    type: string
-                    example: '2071-01-01T00:00:00.000Z'
-                    description: Date the task is scheduled to
-                  status:
-                    type: string
-                    enum:
-                    - created
-                    - in_work
-                    - paused
-                    - completed
-                    - canceled
-                    example: canceled
-                    description: Status of the task
                   tags:
                     type: array
                     items:
@@ -736,13 +1048,71 @@ paths:
                       required:
                       - id
                       - title
+                  date_span:
+                    type: object
+                    properties:
+                      since:
+                        type: string
+                        example: '2070-01-01'
+                        description: Date since which the task is relevant (inclusive)
+                      upto:
+                        type: string
+                        example: '2070-02-01'
+                        description: Date upto which the task is relevant (exclusive)
+                    required:
+                    - since
+                    - upto
+                  recurrence_settings:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                        - every_nth_day
+                        - monthly
+                        - on_date
+                        - on_odd_or_even_days
+                        example: every_nth_day
+                        description: Type of recurrence
+                      time:
+                        type: string
+                        example: '12:00'
+                        description: Time (hh:mm) at which the task is scheduled
+                      "n":
+                        type: integer
+                        example: 1
+                        description: 'Number of days in recurrence cycle (present
+                          if type: ''every_nth_day'')'
+                      day_of_month:
+                        type: integer
+                        example: 1
+                        description: 'Day of month at which the task occurs (1 to
+                          31, inclusive) (present if type: ''monthly'')'
+                      dates:
+                        type: array
+                        items:
+                          type: string
+                          example: '2070-01-01'
+                          description: 'Date at which the task occurs (present if
+                            type: ''on_date'')'
+                      odd_or_even:
+                        type: string
+                        enum:
+                        - odd
+                        - even
+                        example: odd
+                        description: 'Specifies if task occurs on ''odd'' or ''even''
+                          days (present if type: ''on_odd_or_even_days'')'
+                    required:
+                    - type
+                    - time
                 required:
                 - id
                 - title
                 - description
-                - scheduled_at
-                - status
                 - tags
+                - date_span
+                - recurrence_settings
         '404':
           description: not found
           content:

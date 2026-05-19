@@ -26,7 +26,6 @@ class Services::TasksService
 
     query.validate!(
       Queries::ByDateAndStatus::Validators::DatesValidator.new,
-      Queries::ByDateAndStatus::Validators::StatusValidator.new
     )
     unless query.errors.empty?
       raise Errors::InvalidTaskQuery, query.errors.join(", ")

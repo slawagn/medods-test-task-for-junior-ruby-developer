@@ -17,20 +17,6 @@ RSpec.describe "tasks", type: :request do
         example: "2170-01-01",
         description: "End date to filter by (exclusive)",
         required: false
-      parameter name: :status,
-        in: :query,
-        type: :string,
-        enum: %w[created in_work paused completed canceled],
-        example: "created",
-        description: "Status to filter by",
-        required: false
-
-      before do
-        create :db_task, status: :created, scheduled_at: Time.zone.parse("2026-01-01")
-        create :db_task, :with_tags, status: :created, scheduled_at: Time.zone.parse("2026-01-02")
-        create :db_task, status: :in_work, scheduled_at: Time.zone.parse("2026-01-02")
-        create :db_task, status: :created, scheduled_at: Time.zone.parse("2026-01-03")
-      end
 
       response(200, "successful") do
         produces "application/json"
@@ -57,17 +43,6 @@ RSpec.describe "tasks", type: :request do
                     example: "Example description",
                     description: "Description of a task"
                   },
-                  scheduled_at: {
-                    type: :string,
-                    example: "2070-01-01T00:00:00.000Z",
-                    description: "Date a task is scheduled to"
-                  },
-                  status: {
-                    type: :string,
-                    enum: %w[created in_work paused completed canceled],
-                    example: "in_work",
-                    description: "Status of a task"
-                  },
                   tags: {
                     type: :array,
                     items: {
@@ -86,22 +61,102 @@ RSpec.describe "tasks", type: :request do
                       },
                       required: %w[id title]
                     }
+                  },
+                  date_span: {
+                    type: :object,
+                    properties: {
+                      since: {
+                        type: :string,
+                        example: "2070-01-01",
+                        description: "Date since which the task is relevant (inclusive)"
+                      },
+                      upto: {
+                        type: :string,
+                        example: "2070-01-01",
+                        description: "Date upto which the task is relevant (exclusive)"
+                      }
+                    },
+                    required: %w[since upto]
+                  },
+                  recurrence_settings: {
+                    type: :object,
+                    properties: {
+                      type: {
+                        type: :string,
+                        enum: %w[every_nth_day monthly on_date on_odd_or_even_days],
+                        example: "every_nth_day",
+                        description: "Type of recurrence"
+                      },
+                      time: {
+                        type: :string,
+                        example: "12:00",
+                        description: "Time (hh:mm) at which the task is scheduled"
+                      },
+                      n: {
+                        type: :integer,
+                        example: 1,
+                        description: "Number of days in recurrence cycle (present if type: 'every_nth_day')"
+                      },
+                      day_of_month: {
+                        type: :integer,
+                        example: 1,
+                        description: "Day of month at which the task occurs (1 to 31, inclusive) (present if type: 'monthly')"
+                      },
+                      dates: {
+                        type: :array,
+                        items: {
+                          type: :string,
+                          example: "2070-01-01",
+                          description: "Date at which the task occurs (present if type: 'on_date')"
+                        }
+                      },
+                      odd_or_even: {
+                        type: :string,
+                        enum: %w[odd even],
+                        example: "odd",
+                        description: "Specifies if task occurs on 'odd' or 'even' days (present if type: 'on_odd_or_even_days')"
+                      }
+                    },
+                    required: %w[type time]
                   }
                 },
-                required: %w[id title description scheduled_at status tags]
+                required: %w[id title description tags date_span recurrence_settings]
               }
             }
           },
           required: %w[tasks]
 
-        let(:since_date) { "2026-01-02" }
-        let(:until_date) { "2026-01-03" }
-        let(:status) { :created }
 
-        run_test! do |response|
-          data = JSON.parse(response.body)
+        context "when filter is not specified" do
+          before do
+            create :db_task, :recurs_every_nth_day
+            create :db_task, :recurs_monthly, :with_tags
+            create :db_task, :occurs_on_dates
+            create :db_task, :recurs_on_odd_days
+          end
 
-          expect(data["tasks"].size).to eq(1)
+          run_test! do |response|
+            data = JSON.parse(response.body)
+
+            expect(data["tasks"].size).to eq(4)
+          end
+        end
+
+        context "when filter is specified" do
+          before do
+            create :db_task, :occurs_on_dates, dates: [ "2070-01-01" ]
+            create :db_task, :occurs_on_dates, dates: [ "2070-01-15" ]
+            create :db_task, :occurs_on_dates, dates: [ "2070-01-29" ]
+          end
+
+          let(:since_date) { "2070-01-08" }
+          let(:until_date) { "2070-01-16" }
+
+          run_test! do |response|
+            data = JSON.parse(response.body)
+
+            expect(data["tasks"].size).to eq(1)
+          end
         end
       end
 
@@ -112,7 +167,7 @@ RSpec.describe "tasks", type: :request do
           properties: {
             errors: {
               type: :string,
-              example: "invalid since_date, invalid status",
+              example: "invalid since_date",
               description: "error messages separated by a comma with a whitespace"
             }
           },
@@ -120,7 +175,6 @@ RSpec.describe "tasks", type: :request do
 
         let(:since_date) { "foobar" }
         let(:until_date) { "2026-01-03" }
-        let(:status) { :nonexistent_status }
 
         run_test! do |response|
           data = JSON.parse(response.body)
@@ -148,13 +202,67 @@ RSpec.describe "tasks", type: :request do
             description: "Description of the task to be created",
             example: "Example description"
           },
-          scheduled_at: {
-            type: :string,
-            description: "Scheduled date of the task to be created",
-            example: "2070-01-01"
+          date_span: {
+            type: :object,
+            properties: {
+              since: {
+                type: :string,
+                example: "2070-01-01",
+                description: "Date since which the task should be relevant (inclusive)"
+              },
+              upto: {
+                type: :string,
+                example: "2070-02-01",
+                description: "Date upto which the task should be relevant (exclusive)"
+              }
+            },
+            required: %w[since upto],
+            description: "Ignored and overwritten by system if recurrence.type: 'on_date'"
+          },
+          recurrence: {
+            type: :object,
+            properties: {
+              type: {
+                type: :string,
+                enum: %w[every_nth_day monthly on_date on_odd_or_even_days],
+                example: "every_nth_day",
+                description: "Type of recurrence"
+              },
+              time: {
+                type: :string,
+                example: "12:00",
+                description: "Time (hh:mm) at which the task should be scheduled"
+              },
+              n: {
+                type: :integer,
+                example: 1,
+                description: "Number of days in recurrence cycle (required if type: 'every_nth_day')"
+              },
+              day_of_month: {
+                type: :integer,
+                example: 1,
+                description: "Day of month at which the task occurs (1 to 31, inclusive) (required if type: 'monthly')"
+              },
+              dates: {
+                type: :array,
+                items: {
+                  type: :string,
+                  example: "2070-01-01",
+                  description: "Date at which the task occurs"
+                },
+                description: "Required if type: 'on_date'"
+              },
+              odd_or_even: {
+                type: :string,
+                enum: %w[odd even],
+                example: "odd",
+                description: "Specifies if task occurs on 'odd' or 'even' days (required if type: 'on_odd_or_even_days')"
+              }
+            },
+            required: %w[type time]
           }
         },
-        required: %w[title description scheduled_at]
+        required: %w[title description recurrence]
       }
 
       response(200, "successful") do
@@ -177,17 +285,6 @@ RSpec.describe "tasks", type: :request do
               example: "Example description",
               description: "Description of the created task"
             },
-            scheduled_at: {
-              type: :string,
-              example: "2070-01-01T00:00:00.000Z",
-              description: "Date the created task is scheduled to"
-            },
-            status: {
-              type: :string,
-              enum: %w[created],
-              example: "created",
-              description: "Status of the created task"
-            },
             tags: {
               type: :array,
               items: {
@@ -207,23 +304,159 @@ RSpec.describe "tasks", type: :request do
                   required: %w[id title]
               },
               example: []
+            },
+            date_span: {
+              type: :object,
+              properties: {
+                since: {
+                  type: :string,
+                  example: "2070-01-01",
+                  description: "Date since which the task is relevant (inclusive)"
+                },
+                upto: {
+                  type: :string,
+                  example: "2070-01-01",
+                  description: "Date upto which the task is relevant (exclusive)"
+                }
+              },
+              required: %w[since upto]
+            },
+            recurrence_settings: {
+              type: :object,
+              properties: {
+                type: {
+                  type: :string,
+                  enum: %w[every_nth_day monthly on_date on_odd_or_even_days],
+                  example: "every_nth_day",
+                  description: "Type of recurrence"
+                },
+                time: {
+                  type: :string,
+                  example: "12:00",
+                  description: "Time (hh:mm) at which the task is scheduled"
+                },
+                n: {
+                  type: :integer,
+                  example: 1,
+                  description: "Number of days in recurrence cycle (present if type: 'every_nth_day')"
+                },
+                day_of_month: {
+                  type: :integer,
+                  example: 1,
+                  description: "Day of month at which the task occurs (1 to 31, inclusive) (present if type: 'monthly')"
+                },
+                dates: {
+                  type: :array,
+                  items: {
+                    type: :string,
+                    example: "2070-01-01",
+                    description: "Date at which the task occurs (present if type: 'on_date')"
+                  }
+                },
+                odd_or_even: {
+                  type: :string,
+                  enum: %w[odd even],
+                  example: "odd",
+                  description: "Specifies if task occurs on 'odd' or 'even' days (present if type: 'on_odd_or_even_days')"
+                }
+              },
+              required: %w[type time]
             }
           },
-          required: %w[id title description scheduled_at status tags]
+          required: %w[id title description tags date_span recurrence_settings]
 
-        let(:task) do
-          {
-            title: "Foo",
-            description: "Bar",
-            scheduled_at: "3000-01-01"
-          }
+        context "when creating a task reccurring every n days" do
+          let(:task) do
+            {
+              title: "Foo",
+              description: "Bar",
+              date_span: {
+                since: "2070-01-01",
+                upto: "2070-02-01"
+              },
+              recurrence: {
+                type: "every_nth_day",
+                time: "12:00",
+                n: 2
+              }
+            }
+          end
+
+          run_test! do |response|
+            data = JSON.parse(response.body)
+
+            expect(data["id"]).not_to be_nil
+          end
         end
 
-        run_test! do |response|
-          data = JSON.parse(response.body)
+        context "when creating a task reccurring monthly" do
+          let(:task) do
+            {
+              title: "Foo",
+              description: "Bar",
+              date_span: {
+                since: "2070-01-01",
+                upto: "2070-12-01"
+              },
+              recurrence: {
+                type: "monthly",
+                time: "12:00",
+                day_of_month: 14
+              }
+            }
+          end
 
-          expect(data["id"]).not_to be_nil
-          expect(data["status"]).to eq("created")
+          run_test! do |response|
+            data = JSON.parse(response.body)
+
+            expect(data["id"]).not_to be_nil
+          end
+        end
+
+        context "when creating a task occurring on certain dates" do
+          let(:task) do
+            {
+              title: "Foo",
+              description: "Bar",
+              recurrence: {
+                type: "on_date",
+                time: "12:00",
+                dates: [
+                  "2070-01-14"
+                ]
+              }
+            }
+          end
+
+          run_test! do |response|
+            data = JSON.parse(response.body)
+
+            expect(data["id"]).not_to be_nil
+          end
+        end
+
+        context "when creating a task reccurring on odd days" do
+          let(:task) do
+            {
+              title: "Foo",
+              description: "Bar",
+              date_span: {
+                since: "2070-01-01",
+                upto: "2070-02-01"
+              },
+              recurrence: {
+                type: "on_odd_or_even_days",
+                time: "12:00",
+                odd_or_even: "odd"
+              }
+            }
+          end
+
+          run_test! do |response|
+            data = JSON.parse(response.body)
+
+            expect(data["id"]).not_to be_nil
+          end
         end
       end
 
@@ -244,7 +477,13 @@ RSpec.describe "tasks", type: :request do
           {
             title: "Foo",
             description: "Bar",
-            scheduled_at: "borked date"
+            recurrence: {
+              type: "on_date",
+              time: "12:00",
+              dates: [
+                "borked_date"
+              ]
+            }
           }
         end
 
@@ -288,17 +527,6 @@ RSpec.describe "tasks", type: :request do
               example: "Example description",
               description: "Description of the requested task"
             },
-            scheduled_at: {
-              type: :string,
-              example: "2070-01-01T00:00:00.000Z",
-              description: "Date the requested task is scheduled to"
-            },
-            status: {
-              type: :string,
-              enum: %w[created in_work paused completed canceled],
-              example: "in_work",
-              description: "Status of the requested task"
-            },
             tags: {
               type: :array,
               items: {
@@ -317,18 +545,74 @@ RSpec.describe "tasks", type: :request do
                   },
                   required: %w[id title]
               }
+            },
+            date_span: {
+              type: :object,
+              properties: {
+                since: {
+                  type: :string,
+                  example: "2070-01-01",
+                  description: "Date since which the task is relevant (inclusive)"
+                },
+                upto: {
+                  type: :string,
+                  example: "2070-02-01",
+                  description: "Date upto which the task is relevant (exclusive)"
+                }
+              },
+              required: %w[since upto]
+            },
+            recurrence_settings: {
+              type: :object,
+              properties: {
+                type: {
+                  type: :string,
+                  enum: %w[every_nth_day monthly on_date on_odd_or_even_days],
+                  example: "every_nth_day",
+                  description: "Type of recurrence"
+                },
+                time: {
+                  type: :string,
+                  example: "12:00",
+                  description: "Time (hh:mm) at which the task is scheduled"
+                },
+                n: {
+                  type: :integer,
+                  example: 1,
+                  description: "Number of days in recurrence cycle (present if type: 'every_nth_day')"
+                },
+                day_of_month: {
+                  type: :integer,
+                  example: 1,
+                  description: "Day of month at which the task occurs (1 to 31, inclusive) (present if type: 'monthly')"
+                },
+                dates: {
+                  type: :array,
+                  items: {
+                    type: :string,
+                    example: "2070-01-01",
+                    description: "Date at which the task occurs (present if type: 'on_date')"
+                  }
+                },
+                odd_or_even: {
+                  type: :string,
+                  enum: %w[odd even],
+                  example: "odd",
+                  description: "Specifies if task occurs on 'odd' or 'even' days (present if type: 'on_odd_or_even_days')"
+                }
+              },
+              required: %w[type time]
             }
           },
-          required: %w[id title description scheduled_at status tags]
+          required: %w[id title description tags date_span recurrence_settings]
 
         let(:id) { task.id }
-        let(:task) { create :db_task, :with_tags, status: :created }
+        let(:task) { create :db_task, :recurs_monthly, :with_tags }
 
         run_test! do |response|
           data = JSON.parse(response.body)
 
           expect(data["id"]).to eq(id)
-          expect(data["status"]).to eq("created")
         end
       end
 
@@ -371,19 +655,35 @@ RSpec.describe "tasks", type: :request do
             description: "New description of the task to be updated",
             example: "Updated description"
           },
-          scheduled_at: {
-            type: :string,
-            description: "New scheduled date of the task to be updated",
-            example: "2071-01-01"
+          date_span: {
+            type: :object,
+            properties: {
+              since: {
+                type: :string,
+                example: "2070-01-01",
+                description: "Date since which the task is relevant (inclusive)"
+              },
+              upto: {
+                type: :string,
+                example: "2070-02-01",
+                description: "Date upto which the task is relevant (exclusive)"
+              }
+            },
+            required: %w[since upto]
           },
-          status: {
-            type: :string,
-            description: "New status of the task to be updated",
-            enum: %w[created in_work paused completed canceled],
-            example: "in_work"
+          recurrence: {
+            type: :object,
+            properties: {
+              time: {
+                type: :string,
+                example: "12:00",
+                description: "Time (hh:mm) at which the task is scheduled"
+              }
+            },
+            required: %w[type time]
           }
         },
-        required: %w[title description scheduled_at status]
+        required: %w[title description date_span recurrence]
       }
 
       response(200, "successful") do
@@ -406,17 +706,6 @@ RSpec.describe "tasks", type: :request do
               example: "Updated description",
               description: "Description of the updated task"
             },
-            scheduled_at: {
-              type: :string,
-              example: "2071-01-01T00:00:00.000Z",
-              description: "Date the updated task is scheduled to"
-            },
-            status: {
-              type: :string,
-              enum: %w[created in_work paused completed canceled],
-              example: "in_work",
-              description: "Status of the updated task"
-            },
             tags: {
               type: :array,
               items: {
@@ -434,27 +723,99 @@ RSpec.describe "tasks", type: :request do
                     }
                   },
                   required: %w[id title]
-              }
+              },
+              example: []
+            },
+            date_span: {
+              type: :object,
+              properties: {
+                since: {
+                  type: :string,
+                  example: "2070-01-01",
+                  description: "Date since which the task is relevant (inclusive)"
+                },
+                upto: {
+                  type: :string,
+                  example: "2070-01-01",
+                  description: "Date upto which the task is relevant (exclusive)"
+                }
+              },
+              required: %w[since upto],
+              description: "Can only be extended"
+            },
+            recurrence_settings: {
+              type: :object,
+              properties: {
+                type: {
+                  type: :string,
+                  enum: %w[every_nth_day monthly on_date on_odd_or_even_days],
+                  example: "every_nth_day",
+                  description: "Type of recurrence"
+                },
+                time: {
+                  type: :string,
+                  example: "12:00",
+                  description: "Time (hh:mm) at which the task is scheduled"
+                },
+                n: {
+                  type: :integer,
+                  example: 1,
+                  description: "Number of days in recurrence cycle (present if type: 'every_nth_day')"
+                },
+                day_of_month: {
+                  type: :integer,
+                  example: 1,
+                  description: "Day of month at which the task occurs (1 to 31, inclusive) (present if type: 'monthly')"
+                },
+                dates: {
+                  type: :array,
+                  items: {
+                    type: :string,
+                    example: "2070-01-01",
+                    description: "Date at which the task occurs (present if type: 'on_date')"
+                  }
+                },
+                odd_or_even: {
+                  type: :string,
+                  enum: %w[odd even],
+                  example: "odd",
+                  description: "Specifies if task occurs on 'odd' or 'even' days (present if type: 'on_odd_or_even_days')"
+                }
+              },
+              required: %w[type time]
             }
           },
-          required: %w[id title description scheduled_at status tags]
+          required: %w[id title description tags date_span recurrence_settings]
+
 
         let(:id) { existing_task.id }
+        let(:existing_task) do
+          create :db_task,
+            :recurs_every_nth_day,
+            :with_tags,
+            scheduled_at: "12:00",
+            spans_since: "2070-01-01",
+            spans_upto: "2070-02-01"
+        end
         let(:task) do
           {
             title: "Foo",
             description: "Bar",
-            scheduled_at: "1970-01-01",
-            status: :in_work
+            date_span: {
+              since: "2070-01-01",
+              upto: "2070-03-01"
+            },
+            recurrence: {
+              time: "17:00"
+            }
           }
         end
-        let(:existing_task) { create :db_task, :with_tags, status: :created }
 
         run_test! do |response|
           data = JSON.parse(response.body)
 
           expect(data["id"]).to eq(id)
-          expect(data["status"]).to eq("in_work")
+          expect(data["recurrence_settings"]["time"]).to eq("17:00")
         end
       end
 
@@ -474,8 +835,13 @@ RSpec.describe "tasks", type: :request do
           {
             title: "Foo",
             description: "Bar",
-            scheduled_at: "1970-01-01",
-            status: :in_work
+            date_span: {
+              since: "2070-01-01",
+              upto: "2070-03-01"
+            },
+            recurrence: {
+              time: "17:00"
+            }
           }
         end
 
@@ -498,15 +864,27 @@ RSpec.describe "tasks", type: :request do
           required: %w[errors]
 
         let(:id) { existing_task.id }
+        let(:existing_task) do
+          create :db_task,
+            :recurs_every_nth_day,
+            :with_tags,
+            scheduled_at: "12:00",
+            spans_since: "2070-01-01",
+            spans_upto: "2070-02-01"
+        end
         let(:task) do
           {
             title: "Foo",
             description: "Bar",
-            scheduled_at: "1970-01-01",
-            status: :nonexistent_status
+            date_span: {
+              since: "2070-01-01",
+              upto: "2070-01-14"
+            },
+            recurrence: {
+              time: "17:00"
+            }
           }
         end
-        let(:existing_task) { create :db_task, status: :created }
 
         run_test! do |response|
           data = JSON.parse(response.body)
@@ -539,17 +917,6 @@ RSpec.describe "tasks", type: :request do
               example: "Example description",
               description: "Description of the deleted task"
             },
-            scheduled_at: {
-              type: :string,
-              example: "2071-01-01T00:00:00.000Z",
-              description: "Date the deleted task was scheduled to"
-            },
-            status: {
-              type: :string,
-              enum: %w[canceled],
-              example: "canceled",
-              description: "Last status of the deleted task"
-            },
             tags: {
               type: :array,
               items: {
@@ -568,18 +935,82 @@ RSpec.describe "tasks", type: :request do
                   },
                   required: %w[id title]
               }
+            },
+            date_span: {
+              type: :object,
+              properties: {
+                since: {
+                  type: :string,
+                  example: "2070-01-01",
+                  description: "Date since which the task was relevant (inclusive)"
+                },
+                upto: {
+                  type: :string,
+                  example: "2070-02-01",
+                  description: "Date upto which the task was relevant (exclusive)"
+                }
+              },
+              required: %w[since upto]
+            },
+            recurrence_settings: {
+              type: :object,
+              properties: {
+                type: {
+                  type: :string,
+                  enum: %w[every_nth_day monthly on_date on_odd_or_even_days],
+                  example: "every_nth_day",
+                  description: "Type of recurrence"
+                },
+                time: {
+                  type: :string,
+                  example: "12:00",
+                  description: "Time (hh:mm) at which the task was scheduled"
+                },
+                n: {
+                  type: :integer,
+                  example: 1,
+                  description: "Number of days in recurrence cycle (present if type: 'every_nth_day')"
+                },
+                day_of_month: {
+                  type: :integer,
+                  example: 1,
+                  description: "Day of month at which the task used to occur (1 to 31, inclusive) (present if type: 'monthly')"
+                },
+                dates: {
+                  type: :array,
+                  items: {
+                    type: :string,
+                    example: "2070-01-01",
+                    description: "Date at which the task used to occur (present if type: 'on_date')"
+                  }
+                },
+                odd_or_even: {
+                  type: :string,
+                  enum: %w[odd even],
+                  example: "odd",
+                  description: "Specifies if task used to occur on 'odd' or 'even' days (present if type: 'on_odd_or_even_days')"
+                }
+              },
+              required: %w[type time]
             }
           },
-          required: %w[id title description scheduled_at status tags]
+          required: %w[id title description tags date_span recurrence_settings]
+
 
         let(:id) { existing_task.id }
-        let(:existing_task) { create :db_task, :with_tags, status: :canceled }
+        let(:existing_task) do
+          create :db_task,
+            :recurs_every_nth_day,
+            :with_tags,
+            scheduled_at: "12:00",
+            spans_since: "2070-01-01",
+            spans_upto: "2070-02-01"
+        end
 
         run_test! do |response|
           data = JSON.parse(response.body)
 
           expect(data["id"]).to eq(id)
-          expect(data["status"]).to eq("canceled")
         end
       end
 
@@ -608,14 +1039,22 @@ RSpec.describe "tasks", type: :request do
           properties: {
             errors: {
               type: :string,
-              example: "can't delete a task with status other than 'canceled'",
+              example: "task has recorded instances",
               description: "error messages separated by a comma with a whitespace"
             }
           },
           required: %w[errors]
 
         let(:id) { existing_task.id }
-        let(:existing_task) { create :db_task, status: :created }
+        let(:existing_task) do
+          create :db_task,
+            :recurs_every_nth_day,
+            :with_tags,
+            scheduled_at: "12:00",
+            spans_since: "2070-01-01",
+            spans_upto: "2070-02-01",
+            db_task_instances: create_list(:db_task_instance, 1)
+        end
 
         run_test! do |response|
           data = JSON.parse(response.body)
@@ -677,17 +1116,6 @@ RSpec.describe "tasks", type: :request do
               example: "Example description",
               description: "Description of the task"
             },
-            scheduled_at: {
-              type: :string,
-              example: "2071-01-01T00:00:00.000Z",
-              description: "Date the task is scheduled to"
-            },
-            status: {
-              type: :string,
-              enum: %w[created in_work paused completed canceled],
-              example: "canceled",
-              description: "Status of the task"
-            },
             tags: {
               type: :array,
               items: {
@@ -706,15 +1134,79 @@ RSpec.describe "tasks", type: :request do
                   },
                   required: %w[id title]
               }
+            },
+            date_span: {
+              type: :object,
+              properties: {
+                since: {
+                  type: :string,
+                  example: "2070-01-01",
+                  description: "Date since which the task is relevant (inclusive)"
+                },
+                upto: {
+                  type: :string,
+                  example: "2070-02-01",
+                  description: "Date upto which the task is relevant (exclusive)"
+                }
+              },
+              required: %w[since upto]
+            },
+            recurrence_settings: {
+              type: :object,
+              properties: {
+                type: {
+                  type: :string,
+                  enum: %w[every_nth_day monthly on_date on_odd_or_even_days],
+                  example: "every_nth_day",
+                  description: "Type of recurrence"
+                },
+                time: {
+                  type: :string,
+                  example: "12:00",
+                  description: "Time (hh:mm) at which the task is scheduled"
+                },
+                n: {
+                  type: :integer,
+                  example: 1,
+                  description: "Number of days in recurrence cycle (present if type: 'every_nth_day')"
+                },
+                day_of_month: {
+                  type: :integer,
+                  example: 1,
+                  description: "Day of month at which the task occurs (1 to 31, inclusive) (present if type: 'monthly')"
+                },
+                dates: {
+                  type: :array,
+                  items: {
+                    type: :string,
+                    example: "2070-01-01",
+                    description: "Date at which the task occurs (present if type: 'on_date')"
+                  }
+                },
+                odd_or_even: {
+                  type: :string,
+                  enum: %w[odd even],
+                  example: "odd",
+                  description: "Specifies if task occurs on 'odd' or 'even' days (present if type: 'on_odd_or_even_days')"
+                }
+              },
+              required: %w[type time]
             }
           },
-          required: %w[id title description scheduled_at status tags]
+          required: %w[id title description tags date_span recurrence_settings]
 
         let(:id) { existing_task.id }
         let(:task) { { tag: { title: "новый тег" } } }
 
         context "when tag is not assigned to the task yet" do
-          let!(:existing_task) { create :db_task }
+        let!(:existing_task) do
+          create :db_task,
+            :recurs_every_nth_day,
+            scheduled_at: "12:00",
+            spans_since: "2070-01-01",
+            spans_upto: "2070-02-01",
+            db_task_instances: create_list(:db_task_instance, 1)
+        end
 
           run_test! do |response|
             data = JSON.parse(response.body)
@@ -727,7 +1219,11 @@ RSpec.describe "tasks", type: :request do
         context "when tag is already assigned to the task" do
           let!(:existing_task) do
             create :db_task,
-              db_tags: [ create(:db_tag, title: "новый тег") ]
+              :recurs_every_nth_day,
+              db_tags: [ create(:db_tag, title: "новый тег") ],
+              scheduled_at: "12:00",
+              spans_since: "2070-01-01",
+              spans_upto: "2070-02-01"
           end
 
           run_test! do |response|
@@ -773,7 +1269,14 @@ RSpec.describe "tasks", type: :request do
 
         let(:id) { existing_task.id }
         let(:task) { { tag: { title: "" } } }
-        let!(:existing_task) { create :db_task }
+        let(:existing_task) do
+          create :db_task,
+            :recurs_every_nth_day,
+            :with_tags,
+            scheduled_at: "12:00",
+            spans_since: "2070-01-01",
+            spans_upto: "2070-02-01"
+        end
 
         run_test! do |response|
           data = JSON.parse(response.body)
@@ -835,17 +1338,6 @@ RSpec.describe "tasks", type: :request do
               example: "Example description",
               description: "Description of the task"
             },
-            scheduled_at: {
-              type: :string,
-              example: "2071-01-01T00:00:00.000Z",
-              description: "Date the task is scheduled to"
-            },
-            status: {
-              type: :string,
-              enum: %w[created in_work paused completed canceled],
-              example: "canceled",
-              description: "Status of the task"
-            },
             tags: {
               type: :array,
               items: {
@@ -864,15 +1356,76 @@ RSpec.describe "tasks", type: :request do
                   },
                   required: %w[id title]
               }
+            },
+            date_span: {
+              type: :object,
+              properties: {
+                since: {
+                  type: :string,
+                  example: "2070-01-01",
+                  description: "Date since which the task is relevant (inclusive)"
+                },
+                upto: {
+                  type: :string,
+                  example: "2070-02-01",
+                  description: "Date upto which the task is relevant (exclusive)"
+                }
+              },
+              required: %w[since upto]
+            },
+            recurrence_settings: {
+              type: :object,
+              properties: {
+                type: {
+                  type: :string,
+                  enum: %w[every_nth_day monthly on_date on_odd_or_even_days],
+                  example: "every_nth_day",
+                  description: "Type of recurrence"
+                },
+                time: {
+                  type: :string,
+                  example: "12:00",
+                  description: "Time (hh:mm) at which the task is scheduled"
+                },
+                n: {
+                  type: :integer,
+                  example: 1,
+                  description: "Number of days in recurrence cycle (present if type: 'every_nth_day')"
+                },
+                day_of_month: {
+                  type: :integer,
+                  example: 1,
+                  description: "Day of month at which the task occurs (1 to 31, inclusive) (present if type: 'monthly')"
+                },
+                dates: {
+                  type: :array,
+                  items: {
+                    type: :string,
+                    example: "2070-01-01",
+                    description: "Date at which the task occurs (present if type: 'on_date')"
+                  }
+                },
+                odd_or_even: {
+                  type: :string,
+                  enum: %w[odd even],
+                  example: "odd",
+                  description: "Specifies if task occurs on 'odd' or 'even' days (present if type: 'on_odd_or_even_days')"
+                }
+              },
+              required: %w[type time]
             }
           },
-          required: %w[id title description scheduled_at status tags]
+          required: %w[id title description tags date_span recurrence_settings]
 
         let(:id) { existing_task.id }
         let(:task) { { tag: { title: "тег для удаления" } } }
         let!(:existing_task) do
           create :db_task,
-            db_tags: [ create(:db_tag, title: "тег для удаления") ]
+            :recurs_every_nth_day,
+            db_tags: [ create(:db_tag, title: "тег для удаления") ],
+            scheduled_at: "12:00",
+            spans_since: "2070-01-01",
+            spans_upto: "2070-02-01"
         end
 
         run_test! do |response|
@@ -908,7 +1461,13 @@ RSpec.describe "tasks", type: :request do
         context "when tag is not found" do
           let(:id) { existing_task.id }
           let(:task) { { tag: { title: "тег для удаления" } } }
-          let!(:existing_task) { create :db_task }
+          let!(:existing_task) do
+            create :db_task,
+              :recurs_every_nth_day,
+              scheduled_at: "12:00",
+              spans_since: "2070-01-01",
+              spans_upto: "2070-02-01"
+          end
 
           run_test! do |response|
             data = JSON.parse(response.body)

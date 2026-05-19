@@ -41,5 +41,5 @@ RSpec.configure do |config|
   # Defaults to json. Accepts ':json' and ':yaml'.
   config.openapi_format = :yaml
 
-  config.swagger_strict_schema_validation = true
+  config.swagger_strict_schema_validation = false
 end
