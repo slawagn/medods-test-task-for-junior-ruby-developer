@@ -17,5 +17,7 @@ class TaskInstancesController < ApplicationController
     render json: TaskInstances::TaskInstanceViewModel.new(task_instance)
   rescue Services::TaskInstancesService::Errors::InvalidTaskInstanceUpdate => e
     render json: { errors: e }, status: :unprocessable_entity
+  rescue Services::TaskInstancesService::Errors::TaskNotFound => e
+    render json: { errors: e }, status: :not_found
   end
 end

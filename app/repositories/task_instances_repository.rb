@@ -6,18 +6,13 @@ class TaskInstancesRepository
       return from_db_instance(db_instance), nil
     end
 
-    db_task = DbTask.includes(:db_tags).find(task_id)
+    db_task = DbTask.find(task_id)
     task =
       Domain::Task.new(
         id: db_task.id,
         title: db_task.title,
         description: db_task.description,
-        tags: db_task.db_tags.map do |db_tag|
-          Domain::Tag.new(
-            id: db_tag.id,
-            title: db_tag.title
-          )
-        end,
+        tags:  [],
         date_span:
           Domain::Task::DateSpan.new(
             since: db_task.spans_since,

@@ -1,5 +1,6 @@
 class Services::TaskInstancesService
   module Errors
+    class TaskNotFound < StandardError; end
     class InvalidTaskInstanceUpdate < StandardError; end
   end
 
@@ -19,7 +20,7 @@ class Services::TaskInstancesService
         .find_by(task_id: task_id, date: date)
     case err
     when :task_not_found
-      raise Errors::InvalidTaskInstanceUpdate, "task not found"
+      raise Errors::TaskNotFound, "task not found"
     when :no_instance_on_requested_date
       raise Errors::InvalidTaskInstanceUpdate, "no instance on requested date"
     end
