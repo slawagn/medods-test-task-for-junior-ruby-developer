@@ -35,9 +35,8 @@ class TasksRepository
   def by_date_and_status(query)
     db_tasks = DbTask.includes(:db_tags).all
 
-    db_tasks = db_tasks.where("scheduled_at >= ?", query.since_date) unless query.since_date.nil?
-    db_tasks = db_tasks.where("scheduled_at < ?", query.until_date) unless query.until_date.nil?
-    db_tasks = db_tasks.where(status: query.status) unless query.status.nil?
+    db_tasks = db_tasks.where("spans_upto >= ?", query.since_date) unless query.since_date.nil?
+    db_tasks = db_tasks.where("spans_since < ?", query.until_date) unless query.until_date.nil?
 
     db_tasks = db_tasks.order(spans_since: :asc)
 

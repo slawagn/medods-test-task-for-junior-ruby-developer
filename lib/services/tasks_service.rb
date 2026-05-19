@@ -110,7 +110,7 @@ class Services::TasksService
         recurrence_settings: recurrence_settings
       )
     updated_task.validate!(
-      Domain::Task::Validators::UpdateValidator.new(current_task_state),
+      Domain::Task::Validators::UpdateValidator.new,
       recurrence_settings_validators: [],
       date_span_validators: [
         Domain::Task::DateSpan::Validators::UpdateValidator.new(
