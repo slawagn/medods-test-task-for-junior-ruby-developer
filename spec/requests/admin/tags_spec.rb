@@ -33,7 +33,7 @@ RSpec.describe "admin/tags", type: :request do
           required: %w[tags]
 
         before do
-          existing_db_task = create :db_task, :with_tags
+          existing_db_task = create :db_task, :recurs_monthly, :with_tags
           existing_db_task.db_tags << orphan_db_tag
           existing_db_task.db_tags.delete(orphan_db_tag)
         end
