@@ -56,6 +56,8 @@ jobs:
     services:
       db:
         image: postgres:18.3-bookworm
+        ports:
+          - 5432:5432
         env:
           POSTGRES_USER: code
           POSTGRES_PASSWORD: password
