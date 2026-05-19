@@ -9,7 +9,7 @@ RSpec.describe "tasks", type: :request do
         in: :query,
         type: :string,
         example: "1970-01-01",
-        description: "Start date to filter by",
+        description: "Start date to filter by (inclusive)",
         required: false
       parameter name: :until_date,
         in: :query,
