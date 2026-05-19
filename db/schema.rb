@@ -10,7 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_18_173505) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_19_125159) do
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
+
   create_table "tags", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "title", null: false
@@ -45,5 +48,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_18_173505) do
     t.date "spans_upto", null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false
+    t.index ["spans_since"], name: "index_tasks_on_spans_since"
+    t.index ["spans_upto"], name: "index_tasks_on_spans_upto"
   end
 end
