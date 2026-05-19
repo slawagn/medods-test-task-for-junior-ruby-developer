@@ -1,0 +1,23 @@
+x-common-variables: &common-variables
+  POSTGRES_USER: code
+  POSTGRES_PASSWORD: password
+
+services:
+  medods-test-ruby:
+    build:
+      context: .
+      dockerfile: ruby.Dockerfile
+    container_name: medods-test-ruby
+    volumes:
+      - .:/workspace:cached
+    command: sleep infinity
+    ports:
+      - 3001:3000
+    environment:
+      <<: *common-variables
+      POSTGRES_HOST: 'db'
+      POSTGRES_PORT: 5432
+      POSTGRES_MAX_CONNECTIONS: 10
+  db:
+    image: 'postgres:18.3-bookworm'
+    environment: *common-variables

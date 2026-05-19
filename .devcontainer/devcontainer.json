@@ -1,0 +1,12 @@
+{
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "medods-test-ruby",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "customizations": {
+    "extensions": [
+      "shopify.ruby-lsp",
+      "rubocop.vscode-rubocop"
+    ]
+  }
+}

@@ -6,7 +6,7 @@
 #
 default: &default
   adapter: postgresql
-  host: db
+  host: <%= ENV.fetch("POSTGRES_HOST") %>
   username: <%= ENV.fetch("POSTGRES_USER") %>
   password: <%= ENV.fetch("POSTGRES_PASSWORD") %>
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>

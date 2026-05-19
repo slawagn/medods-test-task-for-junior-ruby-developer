@@ -53,7 +53,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
-    # services:
+    services:
+      db:
+        image: postgres:18.3-bookworm
     #  redis:
     #    image: valkey/valkey:8
     #    ports:
