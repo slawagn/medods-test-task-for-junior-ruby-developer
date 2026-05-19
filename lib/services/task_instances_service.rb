@@ -14,22 +14,18 @@ class Services::TaskInstancesService
     date:,
     status:
   )
-    recorded_instance =
+    recorded_instance, err =
       @_task_instances_repository
         .find_by(task_id: task_id, date: date)
+    case err
+    when :task_not_found
+      raise Errors::InvalidTaskInstanceUpdate, "task not found"
+    when :no_instance_on_requested_date
+      raise Errors::InvalidTaskInstanceUpdate, "no instance on requested date"
+    end
 
-    instance =
-      case recorded_instance
-      when nil
-        Domain::Schedule::TaskInstance.construct_default(
-          task_id: task_id,
-          date: date
-        )
-      else
-        i = recorded_instance.clone
-        i.status = status
-        i
-      end
+    instance = recorded_instance.clone
+    instance.status = status
     instance.validate!(
       Domain::Schedule::TaskInstance::Validators::PersistValidator.new(
         previous_state: recorded_instance
